@@ -124,7 +124,7 @@ The script exits 0 if every check passes and 1 if any fail, printing PASS/FAIL f
 ### 7b. Host Setup
 
 Prerequisites:
-- **QEMU** – install via winget: `winget install --id QEMU.QEMU -e --source winget`
+- **QEMU** – install via winget: `winget install --id SoftwareFreedomConservancy.QEMU -e --source winget`
 - **TAP adapter** – install the OpenVPN TAP driver (or equivalent) and name the adapter to match `-TapAdapterName` (default: `Ethernet TAP`)
 - **Disk image** – obtain `dme-appliance.qcow2` from the release artefacts and place it at the path you will pass as `-DiskImage`
 - **Release bundle** – extract the release archive; it must contain `crossbox.exe`, `dme.windows.toml`, and `scripts/`
