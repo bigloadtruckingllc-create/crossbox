@@ -11,6 +11,25 @@ use crate::manifest::verify_signed_manifest;
 use crate::platform::{bundled_qemu_binary_path, current_platform, HostPlatform};
 use crate::security::verify_runtime_integrity;
 
+pub fn spawn_vm(config_path: &Path, cfg: &AppConfig) -> AppResult<std::process::Child> {
+    let runtime_binary = run_preflight_checks(config_path, cfg)?;
+    let platform = current_platform()?;
+
+    let mut cmd = Command::new(&runtime_binary);
+    for arg in build_qemu_args(config_path, cfg, platform)? {
+        cmd.arg(arg);
+    }
+
+    let log_path = audit_log_path(cfg);
+    audit::try_append(log_path, AuditEventKind::VmLaunchStart, &runtime_binary.display().to_string());
+
+    info!(binary = %runtime_binary.display(), "spawning virtual appliance");
+    cmd.spawn().map_err(|source| AppError::ProcessLaunch {
+        binary: runtime_binary,
+        source,
+    })
+}
+
 pub fn run_vm(config_path: &Path, cfg: &AppConfig) -> AppResult<()> {
     let runtime_binary = run_preflight_checks(config_path, cfg)?;
     let platform = current_platform()?;
@@ -82,11 +101,6 @@ fn validate_bridged_host_requirements(cfg: &AppConfig, platform: HostPlatform) -
         return Ok(());
     }
 
-    if !matches!(platform, HostPlatform::Linux) {
-        warn!("network.mode=bridged selected on non-Linux host; skipping qemu-bridge-helper preflight checks");
-        return Ok(());
-    }
-
     let bridge_name = cfg
         .network
         .bridge_interface
@@ -94,6 +108,23 @@ fn validate_bridged_host_requirements(cfg: &AppConfig, platform: HostPlatform) -
         .unwrap_or("br0");
 
     let _effective_mac = resolve_effective_bridged_mac(cfg, platform)?;
+
+    if matches!(platform, HostPlatform::Windows) {
+        if cfg.network.bridge_interface.as_deref().unwrap_or("").trim().is_empty() {
+            return Err(AppError::ConfigValidation(
+                "network.bridge_interface is required for bridged mode on Windows; set it to the TAP adapter name"
+                    .to_string(),
+            ));
+        }
+        return Ok(());
+    }
+
+    if matches!(platform, HostPlatform::Macos) {
+        return Err(AppError::Platform(
+            "bridged mode is not supported on macOS in this build; use network.mode=user"
+                .to_string(),
+        ));
+    }
 
     let helper = find_qemu_bridge_helper()?;
     ensure_qemu_bridge_helper_setuid(&helper)?;
@@ -391,10 +422,23 @@ fn build_qemu_args(config_path: &Path, cfg: &AppConfig, platform: HostPlatform) 
                 .bridge_interface
                 .as_deref()
                 .unwrap_or("br0");
-            args.push("-netdev".to_string());
-            args.push(format!("bridge,id=net0,br={}", br));
-            let mut dev = "virtio-net-pci,netdev=net0".to_string();
             let mac = resolve_effective_bridged_mac(cfg, platform)?;
+            args.push("-netdev".to_string());
+            match platform {
+                HostPlatform::Linux => {
+                    args.push(format!("bridge,id=net0,br={}", br));
+                }
+                HostPlatform::Windows => {
+                    args.push(format!("tap,id=net0,ifname={},script=no,downscript=no", br));
+                }
+                HostPlatform::Macos => {
+                    return Err(AppError::Platform(
+                        "bridged mode is not supported on macOS in this build; use network.mode=user"
+                            .to_string(),
+                    ));
+                }
+            }
+            let mut dev = "virtio-net-pci,netdev=net0".to_string();
             dev.push_str(&format!(",mac={}", mac));
             args.push("-device".to_string());
             args.push(dev);
@@ -434,6 +478,7 @@ mod tests {
         AppConfig, DiskFormat, Firmware, LogLevel, LoggingConfig, NetworkConfig, NetworkMode,
         PortForward, RuntimeConfig, SecurityConfig, SupplyChainConfig, VmConfig,
     };
+    use crate::error::AppError;
 
     use crate::platform::HostPlatform;
 
@@ -549,6 +594,34 @@ mod tests {
         assert!(args.contains(&"-netdev".to_string()));
         assert!(args.contains(&"user,id=net0,hostfwd=tcp::7443-:7443,hostfwd=tcp::5432-:5432".to_string()));
         assert!(args.contains(&"virtio-net-pci,netdev=net0".to_string()));
+    }
+
+    #[test]
+    fn build_qemu_args_windows_bridged_uses_tap_netdev() {
+        let mut cfg = base_config(NetworkMode::Bridged, true);
+        cfg.network.bridge_interface = Some("Ethernet TAP".to_string());
+        cfg.network.mac_address = Some("52:54:00:10:20:30".to_string());
+
+        let args = build_qemu_args(Path::new("C:/opt/dme/dme.windows.toml"), &cfg, HostPlatform::Windows)
+            .expect("build_qemu_args should succeed on windows bridged");
+
+        assert!(args.contains(&"-netdev".to_string()));
+        assert!(args.contains(&"tap,id=net0,ifname=Ethernet TAP,script=no,downscript=no".to_string()));
+        assert!(args.contains(&"virtio-net-pci,netdev=net0,mac=52:54:00:10:20:30".to_string()));
+    }
+
+    #[test]
+    fn build_qemu_args_macos_bridged_returns_error() {
+        let mut cfg = base_config(NetworkMode::Bridged, false);
+        cfg.network.mac_address = Some("52:54:00:10:20:30".to_string());
+
+        let err = build_qemu_args(Path::new("/tmp/crossbox.toml"), &cfg, HostPlatform::Macos)
+            .expect_err("bridged mode must be rejected on macos");
+
+        match err {
+            AppError::Platform(msg) => assert!(msg.contains("bridged mode")),
+            other => panic!("unexpected error variant: {other}"),
+        }
     }
 
     #[test]

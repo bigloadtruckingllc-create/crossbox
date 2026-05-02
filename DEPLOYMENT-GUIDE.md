@@ -99,3 +99,64 @@ sudo journalctl -fu crossbox-dme.service
 ```
 
 Then check the clinic router DHCP table to find the appliance IP address derived from the deterministic bridged MAC, and point the POS client at that address.
+
+## 7. Windows Host Deployment
+Use this path when deploying on top of Windows instead of Linux.
+
+### 7a. Prerequisite Check (run first)
+
+Before staging, run the read-only prereq-check script to confirm all host requirements are met:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\check-windows-prereqs.ps1 `
+  -BundleDir . `
+  -DiskImage 'C:\opt\images\dme-appliance.qcow2' `
+  -TapAdapterName 'Ethernet TAP'
+```
+
+The script exits 0 if every check passes and 1 if any fail, printing PASS/FAIL for each item:
+- BundleDir present and contains `crossbox.exe` and `dme.windows.toml`
+- Disk image file exists
+- QEMU binary found (auto-discovers default paths and `$env:PATH`)
+- `qemu-img.exe` present alongside QEMU binary
+- TAP adapter present and enabled
+
+### 7b. Host Setup
+
+Prerequisites:
+- **QEMU** – install via winget: `winget install --id QEMU.QEMU -e --source winget`
+- **TAP adapter** – install the OpenVPN TAP driver (or equivalent) and name the adapter to match `-TapAdapterName` (default: `Ethernet TAP`)
+- **Disk image** – obtain `dme-appliance.qcow2` from the release artefacts and place it at the path you will pass as `-DiskImage`
+- **Release bundle** – extract the release archive; it must contain `crossbox.exe`, `dme.windows.toml`, and `scripts/`
+
+### 7c. Bootstrap
+
+Run from an **elevated** PowerShell prompt:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\bootstrap-windows-deploy.ps1 `
+  -BundleDir . `
+  -DiskImage 'C:\opt\images\dme-appliance.qcow2' `
+  -DeployDir 'C:\opt\dme' `
+  -QemuPath 'C:\Program Files\qemu\qemu-system-x86_64.exe' `
+  -TapAdapterName 'Ethernet TAP'
+```
+
+Add `-AutoInstallQemu` to let the script install QEMU automatically via `winget` if the binary is not found:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\bootstrap-windows-deploy.ps1 `
+  -BundleDir . `
+  -DiskImage 'C:\opt\images\dme-appliance.qcow2' `
+  -AutoInstallQemu
+```
+
+The script stages files, pins `runtime.expected_sha256`, runs `crossbox preflight`, and installs/starts the Windows service `crossbox-dme`.
+
+### Windows Troubleshooting
+
+- `BundleDir not found`: verify `-BundleDir` points to the extracted release folder that contains `crossbox.exe` and `dme.windows.toml`.
+- `DiskImage not found`: pass the full path to an existing qcow2 image, for example `-DiskImage 'C:\opt\images\dme-appliance.qcow2'`.
+- `C:\Program : The term 'C:\Program' is not recognized`: a path with spaces was not quoted. Always wrap spaced paths in single quotes: `-QemuPath 'C:\Program Files\qemu\qemu-system-x86_64.exe'`.
+- `QEMU binary not found`: install QEMU (`winget install --id QEMU.QEMU`) then rerun, or add `-AutoInstallQemu` to the bootstrap command.
+- `TAP adapter not found`: install the OpenVPN TAP driver and create an adapter whose name matches `-TapAdapterName`.

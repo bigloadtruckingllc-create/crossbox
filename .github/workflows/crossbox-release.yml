@@ -30,8 +30,13 @@ jobs:
           mkdir -p dist/crossbox-linux
           cp target/release/crossbox dist/crossbox-linux/
           cp dme.linux.toml dist/crossbox-linux/
+          cp dme.windows.toml dist/crossbox-linux/
           cp DEPLOYMENT-GUIDE.md dist/crossbox-linux/
           cp infrastructure/systemd/crossbox-dme.service dist/crossbox-linux/
+          mkdir -p dist/crossbox-linux/scripts
+          cp infrastructure/scripts/bootstrap-host-deploy.sh dist/crossbox-linux/scripts/
+          cp infrastructure/scripts/bootstrap-windows-deploy.ps1 dist/crossbox-linux/scripts/
+          cp infrastructure/scripts/check-windows-prereqs.ps1 dist/crossbox-linux/scripts/
           cp -r manifests dist/crossbox-linux/
           tar -C dist -czf dist/crossbox-linux-bundle.tar.gz crossbox-linux
           sha256sum dist/crossbox-linux-bundle.tar.gz > dist/crossbox-linux-bundle.tar.gz.sha256

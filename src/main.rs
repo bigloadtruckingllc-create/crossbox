@@ -8,6 +8,8 @@ mod platform;
 mod release;
 mod runner;
 mod security;
+#[cfg(windows)]
+mod windows_svc;
 
 use std::path::PathBuf;
 
@@ -101,6 +103,13 @@ enum Commands {
     VerifyAuditChain {
         #[arg(long)]
         log: PathBuf,
+    },
+    /// Run the crossbox-dme Windows service (called by the Windows SCM).
+    /// Register with: sc.exe create crossbox-dme binPath= "<exe> run-service --config <path>"
+    #[cfg(windows)]
+    RunService {
+        #[arg(long)]
+        config: PathBuf,
     },
 }
 
@@ -218,6 +227,10 @@ fn real_main() -> AppResult<()> {
             let count = audit::verify_chain(&log)?;
             info!(records = count, "audit chain integrity verified");
             Ok(())
+        }
+        #[cfg(windows)]
+        Commands::RunService { config } => {
+            windows_svc::run_as_service(config)
         }
     }
 }

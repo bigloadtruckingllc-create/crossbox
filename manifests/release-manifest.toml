@@ -1,3 +1,3 @@
 version = 1
-runtime_binary_sha256 = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
-disk_image_sha256 = "abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789"
+runtime_binary_sha256 = "a930e028f93d0fa47e4d58bdad2432f7466dc2b6af0ae376f77ef7a298ffdd02"
+disk_image_sha256 = "221c49a70cfd327c299bb22fdaeeb3510e9da4acd70618e5c97b052141cef338"

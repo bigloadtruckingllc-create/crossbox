@@ -1,2 +1,15 @@
 /target/
 **/*.rs.bk
+
+# Compiled binary staged at bundle root (never commit the exe directly)
+/crossbox.exe
+
+# Runtime audit logs
+/audit/
+
+# Ed25519 private signing key – must never be committed
+*.key
+manifests/signing-key.bin
+
+# Temporary deployment helper scripts
+/.tmp-*.ps1
