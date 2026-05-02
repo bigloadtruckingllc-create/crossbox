@@ -1,0 +1,22 @@
+[Unit]
+Description=Omnexa DME Zero-Trust Appliance
+Documentation=https://github.com/MBF-INC/omnexa.git
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=root
+WorkingDirectory=/opt/dme
+ExecStart=/opt/dme/omnexa deploy-dme-linux --config /opt/dme/dme.linux.toml
+LimitNOFILE=1048576
+LimitNPROC=infinity
+LimitCORE=infinity
+Restart=always
+RestartSec=5
+TimeoutStopSec=30
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

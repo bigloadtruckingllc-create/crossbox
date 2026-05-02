@@ -1,0 +1,3 @@
+version = 1
+runtime_binary_sha256 = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+disk_image_sha256 = "abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789"

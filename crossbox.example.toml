@@ -1,0 +1,35 @@
+version = 1
+
+[vm]
+name = "dme-appliance"
+cpu_cores = 4
+memory_mib = 8192
+disk_image = "./images/dme-appliance.qcow2"
+disk_format = "qcow2"
+firmware = "bios"
+headless = true
+
+[runtime]
+binary_path = "./runtime/windows/qemu-system-x86_64.exe"
+expected_sha256 = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+extra_args = []
+
+[network]
+mode = "user"
+forwards = [
+  { host_port = 7443, guest_port = 7443 },
+  { host_port = 2222, guest_port = 22 }
+]
+
+[security]
+require_sha256 = true
+block_unsupported_platforms = true
+
+[supply_chain]
+require_signed_manifest = true
+manifest_path = "./manifests/release-manifest.toml"
+signature_path = "./manifests/release-manifest.sig.b64"
+public_key_path = "./manifests/release-ed25519-pub.b64"
+
+[logging]
+level = "info"

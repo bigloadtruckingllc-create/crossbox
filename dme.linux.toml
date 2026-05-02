@@ -1,0 +1,39 @@
+version = 1
+
+[vm]
+name = "dme-cloud-platform"
+cpu_cores = 4
+memory_mib = 8192
+disk_image = "/opt/dme/dme-appliance.qcow2"
+disk_format = "qcow2"
+firmware = "bios"
+headless = true
+
+[runtime]
+# Pin the host-installed hypervisor for ABI compatibility with qemu-bridge-helper.
+binary_path = "/usr/bin/qemu-system-x86_64"
+# Replace this with the actual sha256 of /usr/bin/qemu-system-x86_64 on the clinic host.
+expected_sha256 = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+extra_args = []
+
+[network]
+mode = "bridged"
+bridge_interface = "br0"
+mac_address = "auto"
+
+[security]
+require_sha256 = true
+block_unsupported_platforms = true
+
+[supply_chain]
+require_signed_manifest = true
+manifest_path = "./manifests/dme-linux-manifest.toml"
+signature_path = "./manifests/dme-linux-manifest.sig.b64"
+public_key_path = "./manifests/dme-linux-ed25519-pub.b64"
+
+[logging]
+level = "info"
+
+[audit]
+enable = true
+log_path = "./audit/dme-cloud.audit.log"
