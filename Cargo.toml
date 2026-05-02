@@ -1,10 +1,10 @@
 [package]
-name = "omnexa"
+name = "crossbox"
 version = "0.1.0"
 edition = "2021"
 rust-version = "1.76"
 license = "Apache-2.0"
-description = "Omnexa: Cryptographically secure, zero-trust virtual appliance orchestrator for healthcare environments."
+description = "Deterministic cross-platform virtual appliance launcher"
 
 [dependencies]
 clap = { version = "4.5.38", features = ["derive"] }

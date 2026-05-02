@@ -1,6 +1,6 @@
 [Unit]
-Description=Omnexa DME Zero-Trust Appliance
-Documentation=https://github.com/MBF-INC/omnexa.git
+Description=Crossbox DME Zero-Trust Appliance
+Documentation=https://github.com/your-org/crossbox
 After=network-online.target
 Wants=network-online.target
 
@@ -8,7 +8,7 @@ Wants=network-online.target
 Type=simple
 User=root
 WorkingDirectory=/opt/dme
-ExecStart=/opt/dme/omnexa deploy-dme-linux --config /opt/dme/dme.linux.toml
+ExecStart=/opt/dme/crossbox deploy-dme-linux --config /opt/dme/dme.linux.toml
 LimitNOFILE=1048576
 LimitNPROC=infinity
 LimitCORE=infinity

@@ -502,7 +502,7 @@ mod tests {
         cfg.network.bridge_interface = Some("br0".to_string());
         cfg.network.mac_address = Some("52:54:00:01:02:03".to_string());
 
-        let args = build_qemu_args(Path::new("/tmp/omnexa.toml"), &cfg, HostPlatform::Linux)
+        let args = build_qemu_args(Path::new("/tmp/crossbox.toml"), &cfg, HostPlatform::Linux)
             .expect("build_qemu_args should succeed");
 
         assert!(args.contains(&"-netdev".to_string()));
@@ -521,7 +521,7 @@ mod tests {
         let mut cfg = base_config(NetworkMode::Bridged, false);
         cfg.network.mac_address = Some("52:54:00:10:20:30".to_string());
 
-        let args = build_qemu_args(Path::new("/tmp/omnexa.toml"), &cfg, HostPlatform::Linux)
+        let args = build_qemu_args(Path::new("/tmp/crossbox.toml"), &cfg, HostPlatform::Linux)
             .expect("build_qemu_args should succeed");
 
         assert!(args.contains(&"bridge,id=net0,br=br0".to_string()));
@@ -543,7 +543,7 @@ mod tests {
             },
         ];
 
-        let args = build_qemu_args(Path::new("/tmp/omnexa.toml"), &cfg, HostPlatform::Linux)
+        let args = build_qemu_args(Path::new("/tmp/crossbox.toml"), &cfg, HostPlatform::Linux)
             .expect("build_qemu_args should succeed");
 
         assert!(args.contains(&"-netdev".to_string()));

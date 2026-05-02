@@ -1,0 +1,45 @@
+name: crossbox-release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Run tests
+        run: cargo test --locked --all-targets -- --nocapture
+
+      - name: Build release binary
+        run: cargo build --release --locked
+
+      - name: Create deployment bundle
+        run: |
+          set -euo pipefail
+          mkdir -p dist/crossbox-linux
+          cp target/release/crossbox dist/crossbox-linux/
+          cp dme.linux.toml dist/crossbox-linux/
+          cp DEPLOYMENT-GUIDE.md dist/crossbox-linux/
+          cp infrastructure/systemd/crossbox-dme.service dist/crossbox-linux/
+          cp -r manifests dist/crossbox-linux/
+          tar -C dist -czf dist/crossbox-linux-bundle.tar.gz crossbox-linux
+          sha256sum dist/crossbox-linux-bundle.tar.gz > dist/crossbox-linux-bundle.tar.gz.sha256
+
+      - name: Publish GitHub Release Assets
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/crossbox-linux-bundle.tar.gz
+            dist/crossbox-linux-bundle.tar.gz.sha256
+          generate_release_notes: true

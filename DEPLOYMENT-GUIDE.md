@@ -1,21 +1,21 @@
-# Omnexa DME: Bare-Metal Deployment Guide
+# Crossbox DME: Bare-Metal Deployment Guide
 
-This guide outlines the production procedure for deploying the Omnexa zero-trust appliance onto a physical Linux host inside a clinic environment.
+This guide outlines the production procedure for deploying the Crossbox zero-trust appliance onto a physical Linux host inside a clinic environment.
 
 ## 1. Artifact Staging
 Compile the orchestrator and transfer the required assets to the target host.
 
 ```bash
 cargo build --release
-scp target/release/omnexa dme.linux.toml dme-appliance.qcow2 user@clinic-host:/tmp/
+scp target/release/crossbox dme.linux.toml dme-appliance.qcow2 user@clinic-host:/tmp/
 ```
 
 On the target host, move the assets to the persistent application directory:
 
 ```bash
 sudo mkdir -p /opt/dme
-sudo mv /tmp/omnexa /tmp/dme.linux.toml /tmp/dme-appliance.qcow2 /opt/dme/
-sudo chmod +x /opt/dme/omnexa
+sudo mv /tmp/crossbox /tmp/dme.linux.toml /tmp/dme-appliance.qcow2 /opt/dme/
+sudo chmod +x /opt/dme/crossbox
 ```
 
 ## 2. Host Network Hardening
@@ -50,7 +50,7 @@ sudo netplan apply
 ```
 
 ## 3. QEMU Security And Runtime Pinning
-The host must explicitly authorize bridge attachment, and the host hypervisor binary must be hash-pinned to satisfy Omnexa preflight.
+The host must explicitly authorize bridge attachment, and the host hypervisor binary must be hash-pinned to satisfy Crossbox preflight.
 
 ```bash
 sudo mkdir -p /etc/qemu
@@ -71,7 +71,7 @@ Do not launch until the built-in gate passes.
 
 ```bash
 cd /opt/dme
-sudo ./omnexa preflight --config ./dme.linux.toml
+sudo ./crossbox preflight --config ./dme.linux.toml
 ```
 
 A clean exit confirms:
@@ -85,17 +85,17 @@ A clean exit confirms:
 Install and enable the service so the appliance survives SSH disconnects and reboots automatically.
 
 ```bash
-sudo cp infrastructure/systemd/omnexa-dme.service /etc/systemd/system/
+sudo cp infrastructure/systemd/crossbox-dme.service /etc/systemd/system/
 sudo systemctl daemon-reload
-sudo systemctl enable --now omnexa-dme.service
+sudo systemctl enable --now crossbox-dme.service
 ```
 
 ## 6. Verification
 Check service state and logs:
 
 ```bash
-sudo systemctl status omnexa-dme.service
-sudo journalctl -fu omnexa-dme.service
+sudo systemctl status crossbox-dme.service
+sudo journalctl -fu crossbox-dme.service
 ```
 
 Then check the clinic router DHCP table to find the appliance IP address derived from the deterministic bridged MAC, and point the POS client at that address.

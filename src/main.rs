@@ -19,12 +19,8 @@ use crate::config::load_and_validate;
 use crate::error::AppResult;
 
 #[derive(Debug, Parser)]
-#[command(
-    name = "omnexa",
-    author,
-    version,
-    about = "Omnexa: Zero-Trust Medical Appliance Orchestrator\nDeploys and manages cryptographically sealed, natively bridged virtualization environments."
-)]
+#[command(name = "crossbox")]
+#[command(author, version, about = "Deterministic cross-platform virtual appliance launcher")]
 struct Cli {
     #[command(subcommand)]
     command: Commands,
