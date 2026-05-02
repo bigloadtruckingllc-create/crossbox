@@ -43,3 +43,28 @@ jobs:
             dist/crossbox-linux-bundle.tar.gz
             dist/crossbox-linux-bundle.tar.gz.sha256
           generate_release_notes: true
+
+      - name: Verify published release assets
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const tag = context.ref.replace('refs/tags/', '');
+            const release = await github.rest.repos.getReleaseByTag({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              tag,
+            });
+
+            const required = new Set([
+              'crossbox-linux-bundle.tar.gz',
+              'crossbox-linux-bundle.tar.gz.sha256',
+            ]);
+            const assets = release.data.assets.map((a) => a.name);
+
+            for (const name of required) {
+              if (!assets.includes(name)) {
+                core.setFailed(`missing required release asset: ${name}`);
+              }
+            }
+
+            core.info(`verified release ${tag} assets: ${assets.join(', ')}`);
