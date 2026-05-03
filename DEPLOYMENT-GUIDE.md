@@ -9,6 +9,8 @@ Compile the orchestrator and transfer the required assets to the target host.
 cargo build --release
 scp target/release/crossbox dme.linux.toml dme-appliance.qcow2 \
   infrastructure/scripts/install-identity-payload.sh \
+  infrastructure/scripts/verify-host-deployment.sh \
+  infrastructure/scripts/verify-windows-deployment.ps1 \
   infrastructure/systemd/crossbox-dme.service \
   user@clinic-host:/tmp/
 ```
@@ -19,9 +21,10 @@ On the target host, move the assets to the persistent application directory:
 sudo mkdir -p /opt/dme
 sudo mkdir -p /opt/dme/scripts
 sudo mv /tmp/crossbox /tmp/dme.linux.toml /tmp/dme-appliance.qcow2 /opt/dme/
-sudo mv /tmp/install-identity-payload.sh /opt/dme/scripts/
+sudo mv /tmp/install-identity-payload.sh /tmp/verify-host-deployment.sh /opt/dme/scripts/
 sudo chmod +x /opt/dme/crossbox
 sudo chmod +x /opt/dme/scripts/install-identity-payload.sh
+sudo chmod +x /opt/dme/scripts/verify-host-deployment.sh
 ```
 
 ## 2. Host Network Hardening
@@ -132,6 +135,19 @@ sudo systemctl status crossbox-dme.service
 sudo journalctl -fu crossbox-dme.service
 ```
 
+Run the strict PASS/FAIL verifier (recommended) after first boot:
+
+```bash
+sudo /opt/dme/scripts/verify-host-deployment.sh
+```
+
+This verifier fails closed if any required condition is missing:
+- staged runtime/config/disk/identity artifacts
+- `crossbox preflight` passes
+- audit chain integrity verifies
+- audit log includes `PREFLIGHT_PASS` and `VM_LAUNCH_START`
+- `crossbox-dme.service` is active
+
 Then verify the guest imports the identity materials from the read-only ISO and uses them to reach the cloud on port 7443. Only after successful mTLS registration should you point POS clients at the appliance IP from the clinic router DHCP table.
 
 ## 8. Windows Host Deployment
@@ -192,6 +208,23 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\bootstrap-windows-
 
 The script stages files (including `dme-identity.iso`), pins `runtime.expected_sha256`, rewrites `vm.identity_cdrom` to `C:/opt/dme/dme-identity.iso`, runs `crossbox preflight`, and installs/starts the Windows service `crossbox-dme`.
 
+### 7d. Post-Boot Verification (recommended)
+
+Run from an elevated PowerShell prompt:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\verify-windows-deployment.ps1 `
+  -DeployDir 'C:\opt\dme' `
+  -ServiceName 'crossbox-dme'
+```
+
+The verifier returns exit code 0 only when all checks pass:
+- `crossbox.exe`, config, disk image, identity ISO, and audit log are present
+- `crossbox preflight` succeeds
+- `crossbox verify-audit-chain` succeeds
+- audit log contains `PREFLIGHT_PASS` and `VM_LAUNCH_START`
+- Windows service is running
+
 ### Windows Troubleshooting
 
 - `BundleDir not found`: verify `-BundleDir` points to the extracted release folder that contains `crossbox.exe` and `dme.windows.toml`.
@@ -200,3 +233,4 @@ The script stages files (including `dme-identity.iso`), pins `runtime.expected_s
 - `C:\Program : The term 'C:\Program' is not recognized`: a path with spaces was not quoted. Always wrap spaced paths in single quotes: `-QemuPath 'C:\Program Files\qemu\qemu-system-x86_64.exe'`.
 - `QEMU binary not found`: install QEMU (`winget install --id QEMU.QEMU`) then rerun, or add `-AutoInstallQemu` to the bootstrap command.
 - `TAP adapter not found`: install the OpenVPN TAP driver and create an adapter whose name matches `-TapAdapterName`.
+- Post-boot verifier fails on audit checks: inspect the latest records under `C:\opt\dme\audit\dme-cloud.audit.log` and check service logs in Event Viewer before exposing POS clients.

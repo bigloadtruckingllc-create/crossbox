@@ -23,6 +23,7 @@ What this script does:
   4) Pins runtime.expected_sha256 to host /usr/bin/qemu-system-x86_64 hash
   5) Runs crossbox preflight gate
   6) Installs and starts systemd service crossbox-dme.service
+  7) Prints post-boot verification command for a single PASS/FAIL report
 USAGE
 }
 
@@ -104,6 +105,10 @@ if [[ ! -f "$BUNDLE_DIR/install-identity-payload.sh" ]]; then
   exit 1
 fi
 
+if [[ ! -f "$BUNDLE_DIR/verify-host-deployment.sh" ]]; then
+  echo "warn: bundle is missing verify-host-deployment.sh; post-boot verification script will not be staged" >&2
+fi
+
 echo "[1/7] Installing host dependencies..."
 export DEBIAN_FRONTEND=noninteractive
 apt-get update -y
@@ -119,6 +124,9 @@ install -d -m 0700 "$DEPLOY_DIR/certs"
 install -m 0750 "$BUNDLE_DIR/crossbox" "$DEPLOY_DIR/crossbox"
 install -m 0640 "$BUNDLE_DIR/dme.linux.toml" "$DEPLOY_DIR/dme.linux.toml"
 install -m 0750 "$BUNDLE_DIR/install-identity-payload.sh" "$DEPLOY_DIR/scripts/install-identity-payload.sh"
+if [[ -f "$BUNDLE_DIR/verify-host-deployment.sh" ]]; then
+  install -m 0750 "$BUNDLE_DIR/verify-host-deployment.sh" "$DEPLOY_DIR/scripts/verify-host-deployment.sh"
+fi
 install -m 0644 "$BUNDLE_DIR/crossbox-dme.service" /etc/systemd/system/crossbox-dme.service
 
 if [[ -d "$BUNDLE_DIR/manifests" ]]; then
@@ -192,3 +200,6 @@ systemctl --no-pager --full status crossbox-dme.service || true
 echo
 echo "success: deployment completed"
 echo "follow logs with: sudo journalctl -fu crossbox-dme.service"
+if [[ -f "$DEPLOY_DIR/scripts/verify-host-deployment.sh" ]]; then
+  echo "run post-boot verification: sudo $DEPLOY_DIR/scripts/verify-host-deployment.sh"
+fi
