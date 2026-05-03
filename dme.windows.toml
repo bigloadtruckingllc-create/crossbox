@@ -5,6 +5,9 @@ name = "dme-cloud-platform"
 cpu_cores = 4
 memory_mib = 8192
 disk_image = "C:/opt/dme/dme-appliance.qcow2"
+# Read-only ISO built from the encrypted enrollment payload.
+# Create/update this image on the host before launching the VM.
+identity_cdrom = "C:/opt/dme/dme-identity.iso"
 disk_format = "qcow2"
 firmware = "bios"
 headless = true

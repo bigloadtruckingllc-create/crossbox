@@ -124,7 +124,8 @@ if ($null -ne $svc) {
     Start-Sleep -Seconds 1
 }
 
-$binPath = '"' + (Join-Path $DeployDir "crossbox.exe") + '" run-service --config "' + $configPath + '"'
+    $exePath = Join-Path $DeployDir "crossbox.exe"
+    $binPath = "`"$exePath`" run-service --config `"$configPath`""
 sc.exe create $ServiceName binPath= $binPath start= auto DisplayName= "Crossbox DME Service" | Out-Null
 sc.exe failure $ServiceName reset= 86400 actions= restart/5000/restart/5000/restart/5000 | Out-Null
 sc.exe start $ServiceName | Out-Null

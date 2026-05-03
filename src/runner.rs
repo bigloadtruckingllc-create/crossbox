@@ -394,6 +394,12 @@ fn build_qemu_args(config_path: &Path, cfg: &AppConfig, platform: HostPlatform) 
         cfg.vm.disk_format.as_str()
     ));
 
+    if let Some(identity_cdrom) = cfg.vm.identity_cdrom.as_deref() {
+        let image = resolve_path(config_path, identity_cdrom);
+        args.push("-cdrom".to_string());
+        args.push(image.display().to_string());
+    }
+
     match cfg.vm.firmware {
         Firmware::Bios => {}
         Firmware::Uefi => {
@@ -495,6 +501,7 @@ mod tests {
                 cpu_cores: 2,
                 memory_mib: 4096,
                 disk_image: PathBuf::from("disk.qcow2"),
+                identity_cdrom: None,
                 disk_format: DiskFormat::Qcow2,
                 firmware: Firmware::Bios,
                 headless,
@@ -572,6 +579,23 @@ mod tests {
         assert!(args.contains(&"bridge,id=net0,br=br0".to_string()));
         assert!(args.contains(&"virtio-net-pci,netdev=net0,mac=52:54:00:10:20:30".to_string()));
         assert!(!args.contains(&"-display".to_string()));
+    }
+
+    #[test]
+    fn build_qemu_args_includes_identity_cdrom_when_configured() {
+        let mut cfg = base_config(NetworkMode::Bridged, true);
+        cfg.network.bridge_interface = Some("br0".to_string());
+        cfg.network.mac_address = Some("52:54:00:10:20:30".to_string());
+        cfg.vm.identity_cdrom = Some(PathBuf::from("identity/dme-identity.iso"));
+
+        let args = build_qemu_args(Path::new("/opt/dme/dme.linux.toml"), &cfg, HostPlatform::Linux)
+            .expect("build_qemu_args should succeed");
+
+        assert!(args.contains(&"-cdrom".to_string()));
+        assert!(args.iter().any(|arg| {
+            arg.ends_with("identity/dme-identity.iso")
+                || arg.ends_with("identity\\dme-identity.iso")
+        }));
     }
 
     #[test]

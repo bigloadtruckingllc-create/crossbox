@@ -5,6 +5,10 @@ name = "dme-appliance"
 cpu_cores = 4
 memory_mib = 8192
 disk_image = "./images/dme-appliance.qcow2"
+# Optional read-only identity/media ISO injected into the guest as a CDROM.
+# For DME production this should contain client.crt, client.key, ca.crt,
+# deployment_id.txt, and cloud_api_url.txt from the enrollment payload.
+# identity_cdrom = "./images/dme-identity.iso"
 disk_format = "qcow2"
 firmware = "bios"
 headless = true

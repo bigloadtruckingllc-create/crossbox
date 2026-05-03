@@ -99,18 +99,26 @@ if [[ ! -f "$BUNDLE_DIR/crossbox-dme.service" ]]; then
   exit 1
 fi
 
+if [[ ! -f "$BUNDLE_DIR/install-identity-payload.sh" ]]; then
+  echo "fatal: bundle is missing identity installer: $BUNDLE_DIR/install-identity-payload.sh" >&2
+  exit 1
+fi
+
 echo "[1/7] Installing host dependencies..."
 export DEBIAN_FRONTEND=noninteractive
 apt-get update -y
-apt-get install -y qemu-system-x86 qemu-utils bridge-utils
+apt-get install -y qemu-system-x86 qemu-utils bridge-utils xorriso
 
 echo "[2/7] Staging deployment files in $DEPLOY_DIR..."
 install -d -m 0750 "$DEPLOY_DIR"
 install -d -m 0750 "$DEPLOY_DIR/manifests"
 install -d -m 0750 "$DEPLOY_DIR/audit"
+install -d -m 0750 "$DEPLOY_DIR/scripts"
+install -d -m 0700 "$DEPLOY_DIR/certs"
 
 install -m 0750 "$BUNDLE_DIR/crossbox" "$DEPLOY_DIR/crossbox"
 install -m 0640 "$BUNDLE_DIR/dme.linux.toml" "$DEPLOY_DIR/dme.linux.toml"
+install -m 0750 "$BUNDLE_DIR/install-identity-payload.sh" "$DEPLOY_DIR/scripts/install-identity-payload.sh"
 install -m 0644 "$BUNDLE_DIR/crossbox-dme.service" /etc/systemd/system/crossbox-dme.service
 
 if [[ -d "$BUNDLE_DIR/manifests" ]]; then

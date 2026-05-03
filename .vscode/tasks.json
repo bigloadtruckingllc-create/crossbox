@@ -1,0 +1,1691 @@
+{
+	"version": "2.0.0",
+	"tasks": [
+		{
+			"label": "cargo-check",
+			"type": "shell",
+			"command": "cargo",
+			"args": [
+				"check"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "cargo-check-2",
+			"type": "shell",
+			"command": "cargo",
+			"args": [
+				"check"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "cargo-check-manifest",
+			"type": "shell",
+			"command": "cargo",
+			"args": [
+				"check"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "cargo-check-signing",
+			"type": "shell",
+			"command": "cargo",
+			"args": [
+				"check"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "cargo-check-locked-release",
+			"type": "shell",
+			"command": "cargo",
+			"args": [
+				"check"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "cargo-check-locked-release-clean",
+			"type": "shell",
+			"command": "cargo",
+			"args": [
+				"check"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "cargo-check-offload",
+			"type": "shell",
+			"command": "cargo",
+			"args": [
+				"check"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "cargo-check-offload-manifest",
+			"type": "shell",
+			"command": "cargo",
+			"args": [
+				"check"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "cargo-check-preflight",
+			"type": "shell",
+			"command": "cargo",
+			"args": [
+				"check"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "cargo-check-verify-lock",
+			"type": "shell",
+			"command": "cargo",
+			"args": [
+				"check"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "cargo-check-dme",
+			"type": "shell",
+			"command": "cargo",
+			"args": [
+				"check"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "cargo-check-audit",
+			"type": "shell",
+			"command": "cargo",
+			"args": [
+				"check"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "cargo-check-audit-clean",
+			"type": "shell",
+			"command": "cargo",
+			"args": [
+				"check"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "cargo-check-zeroize",
+			"type": "shell",
+			"command": "cargo",
+			"args": [
+				"check"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "cargo-check-bridged",
+			"type": "shell",
+			"command": "cargo",
+			"args": [
+				"check"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "cargo-check-bridge-preflight",
+			"type": "shell",
+			"command": "cargo",
+			"args": [
+				"check"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "cargo-test-runner",
+			"type": "shell",
+			"command": "cargo",
+			"args": [
+				"test",
+				"--",
+				"--nocapture"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "cargo-test-mac-policy",
+			"type": "shell",
+			"command": "cargo",
+			"args": [
+				"test",
+				"--",
+				"--nocapture"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "cargo-test-mac-policy-fixed",
+			"type": "shell",
+			"command": "cargo",
+			"args": [
+				"test",
+				"--",
+				"--nocapture"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "cargo-check-after-mac-policy",
+			"type": "shell",
+			"command": "cargo",
+			"args": [
+				"check"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "cargo-test-bridge-acl-strict",
+			"type": "shell",
+			"command": "cargo",
+			"args": [
+				"test",
+				"--",
+				"--nocapture"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "cargo-test-final-bridge-preflight",
+			"type": "shell",
+			"command": "cargo",
+			"args": [
+				"test",
+				"--",
+				"--nocapture"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "cargo-test-final-bridge-preflight-retry",
+			"type": "shell",
+			"command": "cargo",
+			"args": [
+				"test",
+				"--",
+				"--nocapture"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "cargo-test-after-ops-artifacts",
+			"type": "shell",
+			"command": "cargo",
+			"args": [
+				"test",
+				"--",
+				"--nocapture"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "cargo-check-omnexa-branding",
+			"type": "shell",
+			"command": "cargo",
+			"args": [
+				"check"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "cargo-check-omnexa-final",
+			"type": "shell",
+			"command": "cargo",
+			"args": [
+				"check"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "cargo-check-omnexa-release",
+			"type": "shell",
+			"command": "cargo",
+			"args": [
+				"check"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "git-init-main",
+			"type": "shell",
+			"command": "git",
+			"args": [
+				"init",
+				"-b",
+				"main"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "git-remote-add-origin",
+			"type": "shell",
+			"command": "git",
+			"args": [
+				"remote",
+				"add",
+				"origin",
+				"https://github.com/MBF-INC/omnexa.git"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "git-remote-v",
+			"type": "shell",
+			"command": "git",
+			"args": [
+				"remote",
+				"-v"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "git-ls-remote-origin",
+			"type": "shell",
+			"command": "git",
+			"args": [
+				"ls-remote",
+				"--heads",
+				"origin"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "git-commit-diagnostics",
+			"type": "shell",
+			"command": "git",
+			"args": [
+				"commit",
+				"-m",
+				"Finalize Omnexa production deployment tier"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "cargo-test-pre-tag",
+			"type": "shell",
+			"command": "cargo",
+			"args": [
+				"test",
+				"--",
+				"--nocapture"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "cargo-test-pre-release-tag",
+			"type": "shell",
+			"command": "cargo",
+			"args": [
+				"test",
+				"--",
+				"--nocapture"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "git-reset-index",
+			"type": "shell",
+			"command": "git",
+			"args": [
+				"reset"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "git-tag-list",
+			"type": "shell",
+			"command": "git",
+			"args": [
+				"tag",
+				"--list"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "git-remote-tags",
+			"type": "shell",
+			"command": "git",
+			"args": [
+				"ls-remote",
+				"--tags",
+				"origin"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "git-tag-v1.0.0",
+			"type": "shell",
+			"command": "git",
+			"args": [
+				"tag",
+				"v1.0.0"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "git-push-tag-v1.0.0",
+			"type": "shell",
+			"command": "git",
+			"args": [
+				"push",
+				"origin",
+				"v1.0.0"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "git-verify-remote-tag",
+			"type": "shell",
+			"command": "git",
+			"args": [
+				"ls-remote",
+				"--tags",
+				"origin",
+				"v1.0.0"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "git-show-origin",
+			"type": "shell",
+			"command": "git",
+			"args": [
+				"remote",
+				"-v"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "gh-verify-release",
+			"type": "shell",
+			"command": "gh",
+			"args": [
+				"release",
+				"view",
+				"v1.0.0",
+				"-R",
+				"drewronald/omnexa"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "install-gh-cli",
+			"type": "shell",
+			"command": "powershell",
+			"args": [
+				"-NoProfile",
+				"-ExecutionPolicy",
+				"Bypass",
+				"-Command",
+				"$ErrorActionPreference='Stop'; if (Get-Command gh -ErrorAction SilentlyContinue) { gh --version; exit 0 }; if (-not (Get-Command winget -ErrorAction SilentlyContinue)) { Write-Error 'winget is not available. Install GitHub CLI manually from https://cli.github.com/'; }; winget install --id GitHub.cli -e --source winget --accept-package-agreements --accept-source-agreements; $ghCmd = Get-Command gh -ErrorAction SilentlyContinue; if (-not $ghCmd) { Write-Error 'GitHub CLI install completed but gh is not yet on PATH. Restart terminal/session.' }; gh --version"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "verify-release-via-gh-exe",
+			"type": "shell",
+			"command": "\"C:\\Program Files\\GitHub CLI\\gh.exe\"",
+			"args": [
+				"release",
+				"view",
+				"v1.0.0",
+				"-R",
+				"drewronald/omnexa"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "verify-release-via-gh-exe-fixed",
+			"type": "shell",
+			"command": "powershell",
+			"args": [
+				"-NoProfile",
+				"-ExecutionPolicy",
+				"Bypass",
+				"-Command",
+				"& 'C:\\Program Files\\GitHub CLI\\gh.exe' release view v1.0.0 -R drewronald/omnexa"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "verify-release-via-cmd",
+			"type": "shell",
+			"command": "cmd",
+			"args": [
+				"/c",
+				"\"\"C:\\Program Files\\GitHub CLI\\gh.exe\" release view v1.0.0 -R drewronald/omnexa\""
+			],
+			"isBackground": false
+		},
+		{
+			"label": "gh-version-after-install",
+			"type": "shell",
+			"command": "gh",
+			"args": [
+				"--version"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "find-gh-exe",
+			"type": "shell",
+			"command": "powershell",
+			"args": [
+				"-NoProfile",
+				"-ExecutionPolicy",
+				"Bypass",
+				"-Command",
+				"$paths = @('C:\\Program Files','C:\\Program Files (x86)',\"$env:LOCALAPPDATA\\Programs\"); foreach ($p in $paths) { if (Test-Path $p) { Get-ChildItem -Path $p -Filter gh.exe -Recurse -ErrorAction SilentlyContinue | Select-Object -ExpandProperty FullName } }"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "where-gh-programfiles",
+			"type": "shell",
+			"command": "cmd",
+			"args": [
+				"/c",
+				"where /R \"C:\\Program Files\" gh.exe"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "where-gh-localappdata",
+			"type": "shell",
+			"command": "cmd",
+			"args": [
+				"/c",
+				"where /R \"%LOCALAPPDATA%\" gh.exe"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "where-gh-programfilesx86",
+			"type": "shell",
+			"command": "cmd",
+			"args": [
+				"/c",
+				"where /R \"C:\\Program Files (x86)\" gh.exe"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "winget-list-gh",
+			"type": "shell",
+			"command": "winget",
+			"args": [
+				"list",
+				"--id",
+				"GitHub.cli"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "gh-via-winget-link",
+			"type": "shell",
+			"command": "cmd",
+			"args": [
+				"/c",
+				"\"%LOCALAPPDATA%\\Microsoft\\WinGet\\Links\\gh.exe\" --version"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "gh-via-local-programs-path",
+			"type": "shell",
+			"command": "cmd",
+			"args": [
+				"/c",
+				"\"%LOCALAPPDATA%\\Programs\\GitHub CLI\\gh.exe\" --version"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "gh-version-powershell-path-probe",
+			"type": "shell",
+			"command": "powershell",
+			"args": [
+				"-NoProfile",
+				"-ExecutionPolicy",
+				"Bypass",
+				"-Command",
+				"$p = Join-Path $env:LOCALAPPDATA \"Programs\\GitHub CLI\\gh.exe\"; if (Test-Path $p) { & $p --version } else { Write-Output \"MISSING:$p\" }"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "gh-check-localappdata",
+			"type": "shell",
+			"command": "cmd",
+			"args": [
+				"/c",
+				"set p=%LOCALAPPDATA%\\Programs\\GitHub CLI\\gh.exe && if exist \"%p%\" (\"%p%\" --version) else (echo MISSING:%p%)"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "gh-check-programfiles",
+			"type": "shell",
+			"command": "cmd",
+			"args": [
+				"/c",
+				"set p=C:\\Program Files\\GitHub CLI\\gh.exe && if exist \"%p%\" (\"%p%\" --version) else (echo MISSING:%p%)"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "gh-check-direct-localappdata",
+			"type": "shell",
+			"command": "cmd",
+			"args": [
+				"/c",
+				"if exist \"%LOCALAPPDATA%\\Programs\\GitHub CLI\\gh.exe\" (\"%LOCALAPPDATA%\\Programs\\GitHub CLI\\gh.exe\" --version) else (echo MISSING_LOCALAPPDATA)"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "gh-check-direct-programfiles",
+			"type": "shell",
+			"command": "cmd",
+			"args": [
+				"/c",
+				"if exist \"C:\\Program Files\\GitHub CLI\\gh.exe\" (\"C:\\Program Files\\GitHub CLI\\gh.exe\" --version) else (echo MISSING_PROGRAMFILES)"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "gh-check-winget-link",
+			"type": "shell",
+			"command": "cmd",
+			"args": [
+				"/c",
+				"if exist \"%LOCALAPPDATA%\\Microsoft\\WinGet\\Links\\gh.exe\" (\"%LOCALAPPDATA%\\Microsoft\\WinGet\\Links\\gh.exe\" --version) else (echo MISSING_WINGET_LINK)"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "gh-release-rerun",
+			"type": "shell",
+			"command": "powershell",
+			"args": [
+				"-NoProfile",
+				"-ExecutionPolicy",
+				"Bypass",
+				"-Command",
+				"& \"C:\\Program Files\\GitHub CLI\\gh.exe\" --version; & \"C:\\Program Files\\GitHub CLI\\gh.exe\" release view v1.0.0 -R drewronald/omnexa"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "gh-release-rerun-shortpath",
+			"type": "shell",
+			"command": "cmd",
+			"args": [
+				"/c",
+				"C:\\Progra~1\\GitHub~1\\gh.exe --version && C:\\Progra~1\\GitHub~1\\gh.exe release view v1.0.0 -R drewronald/omnexa"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "gh-release-rerun-script",
+			"type": "shell",
+			"command": "powershell",
+			"args": [
+				"-NoProfile",
+				"-ExecutionPolicy",
+				"Bypass",
+				"-File",
+				"c:\\Users\\biglo\\Desktop\\Virtual Box\\verify-gh-release.ps1"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "gh-auth-status",
+			"type": "shell",
+			"command": "powershell",
+			"args": [
+				"-NoProfile",
+				"-ExecutionPolicy",
+				"Bypass",
+				"-Command",
+				"& \"C:\\Program Files\\GitHub CLI\\gh.exe\" auth status"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "check-gh-auth-and-release",
+			"type": "shell",
+			"command": "powershell",
+			"args": [
+				"-NoProfile",
+				"-ExecutionPolicy",
+				"Bypass",
+				"-File",
+				"c:\\Users\\biglo\\Desktop\\Virtual Box\\check-gh-auth-and-release.ps1"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "gh-release-verify-after-auth",
+			"type": "shell",
+			"command": "powershell",
+			"args": [
+				"-NoProfile",
+				"-ExecutionPolicy",
+				"Bypass",
+				"-Command",
+				"$gh='C:\\Program Files\\GitHub CLI\\gh.exe'; & $gh auth status; & $gh release view v1.0.0 -R drewronald/omnexa"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "run-tmp-gh-verify",
+			"type": "shell",
+			"command": "powershell",
+			"args": [
+				"-NoProfile",
+				"-ExecutionPolicy",
+				"Bypass",
+				"-File",
+				"c:\\Users\\biglo\\Desktop\\Virtual Box\\tmp-gh-verify.ps1"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "run-tmp-gh-check",
+			"type": "shell",
+			"command": "powershell",
+			"args": [
+				"-NoProfile",
+				"-ExecutionPolicy",
+				"Bypass",
+				"-File",
+				"c:\\Users\\biglo\\Desktop\\Virtual Box\\tmp-gh-check.ps1"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "git-tag-v1.0.1",
+			"type": "shell",
+			"command": "git",
+			"args": [
+				"tag",
+				"v1.0.1"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "git-push-tag-v1.0.1",
+			"type": "shell",
+			"command": "git",
+			"args": [
+				"push",
+				"origin",
+				"v1.0.1"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "cargo-test-windows-deploy-track",
+			"type": "shell",
+			"command": "cargo",
+			"args": [
+				"test",
+				"--",
+				"--nocapture"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "powershell-parse-bootstrap-windows",
+			"type": "shell",
+			"command": "powershell",
+			"args": [
+				"-NoProfile",
+				"-ExecutionPolicy",
+				"Bypass",
+				"-File",
+				"c:\\Users\\biglo\\Desktop\\Virtual Box\\infrastructure\\scripts\\bootstrap-windows-deploy.ps1",
+				"-BundleDir",
+				"C:\\does-not-exist",
+				"-DiskImage",
+				"C:\\does-not-exist"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "bootstrap-windows-real-bundle-check",
+			"type": "shell",
+			"command": "powershell",
+			"args": [
+				"-NoProfile",
+				"-ExecutionPolicy",
+				"Bypass",
+				"-File",
+				"c:\\Users\\biglo\\Desktop\\Virtual Box\\infrastructure\\scripts\\bootstrap-windows-deploy.ps1",
+				"-BundleDir",
+				"c:\\Users\\biglo\\Desktop\\Virtual Box",
+				"-DiskImage",
+				"c:\\Users\\biglo\\Desktop\\Virtual Box\\dme-appliance.qcow2"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "find-qcow2-in-user-folders",
+			"type": "shell",
+			"command": "powershell",
+			"args": [
+				"-NoProfile",
+				"-ExecutionPolicy",
+				"Bypass",
+				"-Command",
+				"$paths=@('C:\\Users\\biglo\\Desktop','C:\\Users\\biglo\\Downloads','C:\\Users\\biglo\\Documents'); Get-ChildItem -Path $paths -Filter *.qcow2 -Recurse -ErrorAction SilentlyContinue | Select-Object -ExpandProperty FullName"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "find-qcow2-via-script",
+			"type": "shell",
+			"command": "powershell",
+			"args": [
+				"-NoProfile",
+				"-ExecutionPolicy",
+				"Bypass",
+				"-File",
+				"c:\\Users\\biglo\\Desktop\\Virtual Box\\.tmp-find-qcow2.ps1"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "find-appliance-like-files",
+			"type": "shell",
+			"command": "powershell",
+			"args": [
+				"-NoProfile",
+				"-ExecutionPolicy",
+				"Bypass",
+				"-File",
+				"c:\\Users\\biglo\\Desktop\\Virtual Box\\.tmp-find-appliance.ps1"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "check-qemu-img",
+			"type": "shell",
+			"command": "powershell",
+			"args": [
+				"-NoProfile",
+				"-ExecutionPolicy",
+				"Bypass",
+				"-Command",
+				"Get-Command qemu-img -ErrorAction SilentlyContinue | Select-Object -ExpandProperty Source"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "check-default-qemu-paths",
+			"type": "shell",
+			"command": "powershell",
+			"args": [
+				"-NoProfile",
+				"-ExecutionPolicy",
+				"Bypass",
+				"-Command",
+				"$p1='C:\\Program Files\\qemu\\qemu-system-x86_64.exe'; $p2='C:\\Program Files\\qemu\\qemu-img.exe'; Write-Output (\"qemu-system-x86_64.exe=\" + (Test-Path $p1)); Write-Output (\"qemu-img.exe=\" + (Test-Path $p2))"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "check-qemu-quote-safe",
+			"type": "shell",
+			"command": "powershell",
+			"args": [
+				"-NoProfile",
+				"-ExecutionPolicy",
+				"Bypass",
+				"-File",
+				"c:\\Users\\biglo\\Desktop\\Virtual Box\\.tmp-check-qemu.ps1"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "parse-check-bootstrap-after-improvements",
+			"type": "shell",
+			"command": "powershell",
+			"args": [
+				"-NoProfile",
+				"-ExecutionPolicy",
+				"Bypass",
+				"-File",
+				"c:\\Users\\biglo\\Desktop\\Virtual Box\\infrastructure\\scripts\\bootstrap-windows-deploy.ps1",
+				"-BundleDir",
+				"c:\\Users\\biglo\\Desktop\\Virtual Box",
+				"-DiskImage",
+				"c:\\does-not-exist\\dme-appliance.qcow2"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "parse-check-bootstrap-fixed-messages",
+			"type": "shell",
+			"command": "powershell",
+			"args": [
+				"-NoProfile",
+				"-ExecutionPolicy",
+				"Bypass",
+				"-File",
+				"c:\\Users\\biglo\\Desktop\\Virtual Box\\infrastructure\\scripts\\bootstrap-windows-deploy.ps1",
+				"-BundleDir",
+				"c:\\Users\\biglo\\Desktop\\Virtual Box",
+				"-DiskImage",
+				"c:\\does-not-exist\\dme-appliance.qcow2"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "bootstrap-dryrun-qemu-gate",
+			"type": "shell",
+			"command": "powershell",
+			"args": [
+				"-NoProfile",
+				"-ExecutionPolicy",
+				"Bypass",
+				"-File",
+				"c:\\Users\\biglo\\Desktop\\Virtual Box\\infrastructure\\scripts\\bootstrap-windows-deploy.ps1",
+				"-BundleDir",
+				"c:\\Users\\biglo\\Desktop\\Virtual Box",
+				"-DiskImage",
+				"c:\\Users\\biglo\\Desktop\\Virtual Box\\.tmp-placeholder-dme-appliance.qcow2"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "build-release-binary",
+			"type": "shell",
+			"command": "cargo",
+			"args": [
+				"build",
+				"--release"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "stage-temp-bundle",
+			"type": "shell",
+			"command": "powershell",
+			"args": [
+				"-NoProfile",
+				"-ExecutionPolicy",
+				"Bypass",
+				"-File",
+				"c:\\Users\\biglo\\Desktop\\Virtual Box\\.tmp-stage-bundle.ps1"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "bootstrap-dryrun-next-gate",
+			"type": "shell",
+			"command": "powershell",
+			"args": [
+				"-NoProfile",
+				"-ExecutionPolicy",
+				"Bypass",
+				"-File",
+				"c:\\Users\\biglo\\Desktop\\Virtual Box\\infrastructure\\scripts\\bootstrap-windows-deploy.ps1",
+				"-BundleDir",
+				"c:\\Users\\biglo\\Desktop\\Virtual Box\\.tmp-bundle",
+				"-DiskImage",
+				"c:\\Users\\biglo\\Desktop\\Virtual Box\\.tmp-placeholder-dme-appliance.qcow2"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "cleanup-temp-bootstrap-artifacts",
+			"type": "shell",
+			"command": "powershell",
+			"args": [
+				"-NoProfile",
+				"-ExecutionPolicy",
+				"Bypass",
+				"-Command",
+				"$ErrorActionPreference='Stop'; Remove-Item -LiteralPath 'c:\\Users\\biglo\\Desktop\\Virtual Box\\.tmp-placeholder-dme-appliance.qcow2' -Force -ErrorAction SilentlyContinue; Remove-Item -LiteralPath 'c:\\Users\\biglo\\Desktop\\Virtual Box\\.tmp-bundle' -Recurse -Force -ErrorAction SilentlyContinue"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "cleanup-temp-bootstrap-artifacts-script",
+			"type": "shell",
+			"command": "powershell",
+			"args": [
+				"-NoProfile",
+				"-ExecutionPolicy",
+				"Bypass",
+				"-File",
+				"c:\\Users\\biglo\\Desktop\\Virtual Box\\.tmp-cleanup-bootstrap-artifacts.ps1"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "validate-prereq-check-script",
+			"type": "shell",
+			"command": "powershell",
+			"args": [
+				"-NoProfile",
+				"-ExecutionPolicy",
+				"Bypass",
+				"-File",
+				"c:\\Users\\biglo\\Desktop\\Virtual Box\\infrastructure\\scripts\\check-windows-prereqs.ps1",
+				"-BundleDir",
+				"c:\\Users\\biglo\\Desktop\\Virtual Box",
+				"-DiskImage",
+				"c:\\does-not-exist\\dme-appliance.qcow2"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "validate-prereq-check-clean",
+			"type": "shell",
+			"command": "powershell",
+			"args": [
+				"-NoProfile",
+				"-ExecutionPolicy",
+				"Bypass",
+				"-File",
+				"c:\\Users\\biglo\\Desktop\\Virtual Box\\infrastructure\\scripts\\check-windows-prereqs.ps1",
+				"-BundleDir",
+				"c:\\Users\\biglo\\Desktop\\Virtual Box",
+				"-DiskImage",
+				"c:\\does-not-exist\\dme-appliance.qcow2"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "validate-bootstrap-parse-post-autoinstall",
+			"type": "shell",
+			"command": "powershell",
+			"args": [
+				"-NoProfile",
+				"-ExecutionPolicy",
+				"Bypass",
+				"-File",
+				"c:\\Users\\biglo\\Desktop\\Virtual Box\\infrastructure\\scripts\\bootstrap-windows-deploy.ps1",
+				"-BundleDir",
+				"c:\\Users\\biglo\\Desktop\\Virtual Box",
+				"-DiskImage",
+				"c:\\does-not-exist\\dme-appliance.qcow2"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "stage-full-bundle",
+			"type": "shell",
+			"command": "powershell",
+			"args": [
+				"-NoProfile",
+				"-ExecutionPolicy",
+				"Bypass",
+				"-File",
+				"c:\\Users\\biglo\\Desktop\\Virtual Box\\.tmp-stage-full-bundle.ps1"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "check-prereqs-full-bundle",
+			"type": "shell",
+			"command": "powershell",
+			"args": [
+				"-NoProfile",
+				"-ExecutionPolicy",
+				"Bypass",
+				"-File",
+				"c:\\Users\\biglo\\Desktop\\Virtual Box\\infrastructure\\scripts\\check-windows-prereqs.ps1",
+				"-BundleDir",
+				"c:\\Users\\biglo\\Desktop\\Virtual Box\\.tmp-bundle",
+				"-DiskImage",
+				"c:\\Users\\biglo\\Desktop\\Virtual Box\\.tmp-bundle\\fake-disk.qcow2"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "bootstrap-full-bundle-gate-check",
+			"type": "shell",
+			"command": "powershell",
+			"args": [
+				"-NoProfile",
+				"-ExecutionPolicy",
+				"Bypass",
+				"-File",
+				"c:\\Users\\biglo\\Desktop\\Virtual Box\\infrastructure\\scripts\\bootstrap-windows-deploy.ps1",
+				"-BundleDir",
+				"c:\\Users\\biglo\\Desktop\\Virtual Box\\.tmp-bundle",
+				"-DiskImage",
+				"c:\\Users\\biglo\\Desktop\\Virtual Box\\.tmp-bundle\\fake-disk.qcow2"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "cleanup-tmp-bundle2",
+			"type": "shell",
+			"command": "powershell",
+			"args": [
+				"-NoProfile",
+				"-ExecutionPolicy",
+				"Bypass",
+				"-File",
+				"c:\\Users\\biglo\\Desktop\\Virtual Box\\.tmp-cleanup2.ps1"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "install-host-prereqs-elevated",
+			"type": "shell",
+			"command": "powershell",
+			"args": [
+				"-NoProfile",
+				"-ExecutionPolicy",
+				"Bypass",
+				"-File",
+				"c:\\Users\\biglo\\Desktop\\Virtual Box\\.tmp-run-elevated.ps1"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "recheck-prereqs-after-install",
+			"type": "shell",
+			"command": "powershell",
+			"args": [
+				"-NoProfile",
+				"-ExecutionPolicy",
+				"Bypass",
+				"-File",
+				"c:\\Users\\biglo\\Desktop\\Virtual Box\\.tmp-run-check.ps1"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "diagnose-prereqs-state",
+			"type": "shell",
+			"command": "powershell",
+			"args": [
+				"-NoProfile",
+				"-ExecutionPolicy",
+				"Bypass",
+				"-File",
+				"c:\\Users\\biglo\\Desktop\\Virtual Box\\.tmp-diagnose-prereqs.ps1"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "winget-install-qemu-tap",
+			"type": "shell",
+			"command": "powershell",
+			"args": [
+				"-NoProfile",
+				"-ExecutionPolicy",
+				"Bypass",
+				"-File",
+				"c:\\Users\\biglo\\Desktop\\Virtual Box\\.tmp-winget-install.ps1"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "search-qemu-and-adapters",
+			"type": "shell",
+			"command": "powershell",
+			"args": [
+				"-NoProfile",
+				"-ExecutionPolicy",
+				"Bypass",
+				"-File",
+				"c:\\Users\\biglo\\Desktop\\Virtual Box\\.tmp-search-qemu.ps1"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "install-qemu-rename-tap",
+			"type": "shell",
+			"command": "powershell",
+			"args": [
+				"-NoProfile",
+				"-ExecutionPolicy",
+				"Bypass",
+				"-File",
+				"c:\\Users\\biglo\\Desktop\\Virtual Box\\.tmp-install-qemu-rename-tap.ps1"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "final-prereq-check",
+			"type": "shell",
+			"command": "powershell",
+			"args": [
+				"-NoProfile",
+				"-ExecutionPolicy",
+				"Bypass",
+				"-File",
+				"c:\\Users\\biglo\\Desktop\\Virtual Box\\.tmp-run-final-check.ps1"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "final-cleanup",
+			"type": "shell",
+			"command": "powershell",
+			"args": [
+				"-NoProfile",
+				"-ExecutionPolicy",
+				"Bypass",
+				"-File",
+				"c:\\Users\\biglo\\Desktop\\Virtual Box\\.tmp-final-cleanup.ps1"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "create-qcow2-placeholder",
+			"type": "shell",
+			"command": "powershell",
+			"args": [
+				"-NoProfile",
+				"-ExecutionPolicy",
+				"Bypass",
+				"-File",
+				"c:\\Users\\biglo\\Desktop\\Virtual Box\\.tmp-create-qcow2.ps1"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "run-full-bootstrap",
+			"type": "shell",
+			"command": "powershell",
+			"args": [
+				"-NoProfile",
+				"-ExecutionPolicy",
+				"Bypass",
+				"-File",
+				"c:\\Users\\biglo\\Desktop\\Virtual Box\\.tmp-run-bootstrap.ps1"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "run-full-bootstrap-2",
+			"type": "shell",
+			"command": "powershell",
+			"args": [
+				"-NoProfile",
+				"-ExecutionPolicy",
+				"Bypass",
+				"-File",
+				"c:\\Users\\biglo\\Desktop\\Virtual Box\\.tmp-run-bootstrap.ps1"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "sign-manifest",
+			"type": "shell",
+			"command": "powershell",
+			"args": [
+				"-NoProfile",
+				"-ExecutionPolicy",
+				"Bypass",
+				"-File",
+				"c:\\Users\\biglo\\Desktop\\Virtual Box\\.tmp-sign-manifest.ps1"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "sign-manifest-2",
+			"type": "shell",
+			"command": "powershell",
+			"args": [
+				"-NoProfile",
+				"-ExecutionPolicy",
+				"Bypass",
+				"-File",
+				"c:\\Users\\biglo\\Desktop\\Virtual Box\\.tmp-sign-manifest.ps1"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "remove-bad-key",
+			"type": "shell",
+			"command": "powershell",
+			"args": [
+				"-NoProfile",
+				"-ExecutionPolicy",
+				"Bypass",
+				"-Command",
+				"Remove-Item -LiteralPath 'C:\\opt\\dme-signing.key' -Force -ErrorAction SilentlyContinue; Write-Host 'old key removed'"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "sign-manifest-3",
+			"type": "shell",
+			"command": "powershell",
+			"args": [
+				"-NoProfile",
+				"-ExecutionPolicy",
+				"Bypass",
+				"-File",
+				"c:\\Users\\biglo\\Desktop\\Virtual Box\\.tmp-sign-manifest.ps1"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "run-full-bootstrap-3",
+			"type": "shell",
+			"command": "powershell",
+			"args": [
+				"-NoProfile",
+				"-ExecutionPolicy",
+				"Bypass",
+				"-File",
+				"c:\\Users\\biglo\\Desktop\\Virtual Box\\.tmp-run-bootstrap.ps1"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "check-deploy-dir",
+			"type": "shell",
+			"command": "powershell",
+			"args": [
+				"-NoProfile",
+				"-ExecutionPolicy",
+				"Bypass",
+				"-Command",
+				"Get-ChildItem 'C:\\opt\\dme' -Recurse | Select-Object FullName"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "run-full-bootstrap-4",
+			"type": "shell",
+			"command": "powershell",
+			"args": [
+				"-NoProfile",
+				"-ExecutionPolicy",
+				"Bypass",
+				"-File",
+				"c:\\Users\\biglo\\Desktop\\Virtual Box\\.tmp-run-bootstrap.ps1"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "sc-query",
+			"type": "shell",
+			"command": "powershell",
+			"args": [
+				"-NoProfile",
+				"-ExecutionPolicy",
+				"Bypass",
+				"-Command",
+				"sc.exe query crossbox-dme"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "sc-start",
+			"type": "shell",
+			"command": "powershell",
+			"args": [
+				"-NoProfile",
+				"-ExecutionPolicy",
+				"Bypass",
+				"-Command",
+				"sc.exe start crossbox-dme; Start-Sleep 3; sc.exe query crossbox-dme"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "cargo-build-release",
+			"type": "shell",
+			"command": "cargo",
+			"args": [
+				"build",
+				"--release"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "copy-binary",
+			"type": "shell",
+			"command": "powershell",
+			"args": [
+				"-NoProfile",
+				"-ExecutionPolicy",
+				"Bypass",
+				"-Command",
+				"Copy-Item -LiteralPath 'C:\\Users\\biglo\\Desktop\\Virtual Box\\target\\release\\crossbox.exe' -Destination 'C:\\Users\\biglo\\Desktop\\Virtual Box\\crossbox.exe' -Force; Write-Host 'binary updated at bundle root'"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "copy-bin-2",
+			"type": "shell",
+			"command": "powershell",
+			"args": [
+				"-NoProfile",
+				"-ExecutionPolicy",
+				"Bypass",
+				"-File",
+				"c:\\Users\\biglo\\Desktop\\Virtual Box\\.tmp-copy-bin.ps1"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "run-full-bootstrap-5",
+			"type": "shell",
+			"command": "powershell",
+			"args": [
+				"-NoProfile",
+				"-ExecutionPolicy",
+				"Bypass",
+				"-File",
+				"c:\\Users\\biglo\\Desktop\\Virtual Box\\.tmp-run-bootstrap.ps1"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "sc-start-2",
+			"type": "shell",
+			"command": "powershell",
+			"args": [
+				"-NoProfile",
+				"-ExecutionPolicy",
+				"Bypass",
+				"-Command",
+				"sc.exe start crossbox-dme; Start-Sleep 5; sc.exe query crossbox-dme"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "git-status",
+			"type": "shell",
+			"command": "powershell",
+			"args": [
+				"-NoProfile",
+				"-ExecutionPolicy",
+				"Bypass",
+				"-File",
+				"c:\\Users\\biglo\\Desktop\\Virtual Box\\.tmp-git-status.ps1"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "git-commit",
+			"type": "shell",
+			"command": "powershell",
+			"args": [
+				"-NoProfile",
+				"-ExecutionPolicy",
+				"Bypass",
+				"-File",
+				"c:\\Users\\biglo\\Desktop\\Virtual Box\\.tmp-git-commit.ps1"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "git-log",
+			"type": "shell",
+			"command": "powershell",
+			"args": [
+				"-NoProfile",
+				"-ExecutionPolicy",
+				"Bypass",
+				"-File",
+				"c:\\Users\\biglo\\Desktop\\Virtual Box\\.tmp-git-log.ps1"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "git-commit-2",
+			"type": "shell",
+			"command": "powershell",
+			"args": [
+				"-NoProfile",
+				"-ExecutionPolicy",
+				"Bypass",
+				"-File",
+				"c:\\Users\\biglo\\Desktop\\Virtual Box\\.tmp-git-commit2.ps1"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "git-check",
+			"type": "shell",
+			"command": "powershell",
+			"args": [
+				"-NoProfile",
+				"-ExecutionPolicy",
+				"Bypass",
+				"-File",
+				"c:\\Users\\biglo\\Desktop\\Virtual Box\\.tmp-git-check.ps1"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "git-diverge",
+			"type": "shell",
+			"command": "powershell",
+			"args": [
+				"-NoProfile",
+				"-ExecutionPolicy",
+				"Bypass",
+				"-File",
+				"c:\\Users\\biglo\\Desktop\\Virtual Box\\.tmp-git-diverge.ps1"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "git-push",
+			"type": "shell",
+			"command": "powershell",
+			"args": [
+				"-NoProfile",
+				"-ExecutionPolicy",
+				"Bypass",
+				"-File",
+				"c:\\Users\\biglo\\Desktop\\Virtual Box\\.tmp-git-push.ps1"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "fixup-commit",
+			"type": "shell",
+			"command": "powershell",
+			"args": [
+				"-NoProfile",
+				"-ExecutionPolicy",
+				"Bypass",
+				"-File",
+				"c:\\Users\\biglo\\Desktop\\Virtual Box\\.tmp-fixup.ps1"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "push-fixup",
+			"type": "shell",
+			"command": "powershell",
+			"args": [
+				"-NoProfile",
+				"-ExecutionPolicy",
+				"Bypass",
+				"-File",
+				"c:\\Users\\biglo\\Desktop\\Virtual Box\\.tmp-push.ps1"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "stage-infra",
+			"type": "shell",
+			"command": "powershell",
+			"args": [
+				"-NoProfile",
+				"-ExecutionPolicy",
+				"Bypass",
+				"-File",
+				"D:\\APPS\\repos\\.tmp-stage.ps1"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "commit-infra",
+			"type": "shell",
+			"command": "powershell",
+			"args": [
+				"-NoProfile",
+				"-ExecutionPolicy",
+				"Bypass",
+				"-File",
+				"D:\\APPS\\repos\\.tmp-commit.ps1"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "commit-build",
+			"type": "shell",
+			"command": "powershell",
+			"args": [
+				"-NoProfile",
+				"-ExecutionPolicy",
+				"Bypass",
+				"-File",
+				"D:\\APPS\\repos\\.tmp-commit2.ps1"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "commit-prometheus",
+			"type": "shell",
+			"command": "powershell",
+			"args": [
+				"-NoProfile",
+				"-ExecutionPolicy",
+				"Bypass",
+				"-File",
+				"D:\\APPS\\repos\\.tmp-commit3.ps1"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "commit-prom-yml",
+			"type": "shell",
+			"command": "powershell",
+			"args": [
+				"-NoProfile",
+				"-ExecutionPolicy",
+				"Bypass",
+				"-Command",
+				"Set-Location 'D:\\APPS\\repos'; git add dme-cloud-platform/docker/prometheus.yml; git diff --cached --stat; git commit -m 'feat(monitoring): add prometheus scrape config'"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "commit-prom2",
+			"type": "shell",
+			"command": "powershell",
+			"args": [
+				"-NoProfile",
+				"-ExecutionPolicy",
+				"Bypass",
+				"-File",
+				"D:\\APPS\\repos\\.tmp-commit4.ps1"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "push-all",
+			"type": "shell",
+			"command": "powershell",
+			"args": [
+				"-NoProfile",
+				"-ExecutionPolicy",
+				"Bypass",
+				"-File",
+				"D:\\APPS\\repos\\.tmp-push.ps1"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "commit-ops",
+			"type": "shell",
+			"command": "powershell",
+			"args": [
+				"-NoProfile",
+				"-ExecutionPolicy",
+				"Bypass",
+				"-File",
+				"D:\\APPS\\repos\\.tmp-commit5.ps1"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "cargo test dme_platform",
+			"type": "shell",
+			"command": "cargo",
+			"args": [
+				"test",
+				"dme_profile_"
+			],
+			"isBackground": false,
+			"group": "test"
+		},
+		{
+			"label": "cargo test identity-cdrom",
+			"type": "shell",
+			"command": "cargo",
+			"args": [
+				"test",
+				"build_qemu_args_includes_identity_cdrom_when_configured",
+				"dme_profile_"
+			],
+			"isBackground": false,
+			"group": "test"
+		},
+		{
+			"label": "cargo test runner+dme",
+			"type": "shell",
+			"command": "cargo",
+			"args": [
+				"test",
+				"build_qemu_args_includes_identity_cdrom_when_configured"
+			],
+			"isBackground": false,
+			"group": "test"
+		},
+		{
+			"label": "cargo test identity-cdrom rerun",
+			"type": "shell",
+			"command": "cargo",
+			"args": [
+				"test",
+				"build_qemu_args_includes_identity_cdrom_when_configured"
+			],
+			"isBackground": false,
+			"group": "test"
+		},
+		{
+			"label": "cargo test full",
+			"type": "shell",
+			"command": "cargo",
+			"args": [
+				"test"
+			],
+			"isBackground": false,
+			"group": "test"
+		}
+	]
+}

@@ -11,19 +11,6 @@ use crate::runner::run_vm;
 const DME_MIN_CPU_CORES: u8 = 2;
 const DME_MIN_MEMORY_MIB: u32 = 4096;
 
-struct RequiredForward {
-    guest_port: u16,
-    service: &'static str,
-}
-
-const DME_REQUIRED_FORWARDS: &[RequiredForward] = &[
-    RequiredForward { guest_port: 7443, service: "api-mtls" },
-    RequiredForward { guest_port: 5432, service: "postgres" },
-    RequiredForward { guest_port: 22,   service: "ssh-management" },
-];
-
-const DME_FORBIDDEN_PLAINTEXT_PORTS: &[u16] = &[80, 8080, 3000, 4000];
-
 pub fn validate_dme_profile(cfg: &AppConfig) -> AppResult<()> {
     if cfg.vm.cpu_cores < DME_MIN_CPU_CORES {
         return Err(AppError::ConfigValidation(format!(
@@ -46,9 +33,10 @@ pub fn validate_dme_profile(cfg: &AppConfig) -> AppResult<()> {
     }
 
     match cfg.network.mode {
-        NetworkMode::Disabled => {
+        NetworkMode::Disabled | NetworkMode::User => {
             return Err(AppError::ConfigValidation(
-                "DME platform requires network.mode=user or network.mode=bridged".to_string(),
+                "DME platform requires network.mode=bridged; user-mode NAT can expose guest services on the hostile clinic LAN"
+                    .to_string(),
             ));
         }
         NetworkMode::Bridged => {
@@ -57,36 +45,6 @@ pub fn validate_dme_profile(cfg: &AppConfig) -> AppResult<()> {
                     "network.bridge_interface not set; defaulting to br0. \
                      Ensure the host bridge interface is pre-configured before launch."
                 );
-            }
-        }
-        NetworkMode::User => {
-            for required in DME_REQUIRED_FORWARDS {
-                let present = cfg
-                    .network
-                    .forwards
-                    .iter()
-                    .any(|f| f.guest_port == required.guest_port);
-                if !present {
-                    return Err(AppError::ConfigValidation(format!(
-                        "DME platform requires a port forward for guest:{} ({}); add it to network.forwards",
-                        required.guest_port, required.service
-                    )));
-                }
-            }
-
-            for fwd in &cfg.network.forwards {
-                if DME_FORBIDDEN_PLAINTEXT_PORTS.contains(&fwd.guest_port) {
-                    return Err(AppError::Security(format!(
-                        "DME platform forbids plaintext port forward to guest:{}; use mTLS-only ports",
-                        fwd.guest_port
-                    )));
-                }
-                if DME_FORBIDDEN_PLAINTEXT_PORTS.contains(&fwd.host_port) {
-                    return Err(AppError::Security(format!(
-                        "DME platform forbids plaintext port exposure on host:{}",
-                        fwd.host_port
-                    )));
-                }
             }
         }
     }
@@ -149,4 +107,90 @@ fn deploy_inner(
 
     info!("launching DME cloud platform on Linux guest");
     run_vm(config_path, cfg)
+}
+
+#[cfg(test)]
+mod tests {
+    use std::path::PathBuf;
+
+    use crate::config::{
+        AppConfig, DiskFormat, Firmware, LogLevel, LoggingConfig, NetworkConfig, NetworkMode,
+        RuntimeConfig, SecurityConfig, SupplyChainConfig, VmConfig,
+    };
+    use crate::error::AppError;
+
+    use super::validate_dme_profile;
+
+    fn base_config(network_mode: NetworkMode) -> AppConfig {
+        AppConfig {
+            version: 1,
+            vm: VmConfig {
+                name: "dme-test".to_string(),
+                cpu_cores: 4,
+                memory_mib: 8192,
+                disk_image: PathBuf::from("disk.qcow2"),
+                identity_cdrom: None,
+                disk_format: DiskFormat::Qcow2,
+                firmware: Firmware::Bios,
+                headless: true,
+            },
+            runtime: RuntimeConfig {
+                binary_path: None,
+                expected_sha256: None,
+                extra_args: Vec::new(),
+            },
+            network: NetworkConfig {
+                mode: network_mode,
+                forwards: Vec::new(),
+                bridge_interface: Some("br0".to_string()),
+                mac_address: Some("auto".to_string()),
+            },
+            security: SecurityConfig {
+                require_sha256: true,
+                block_unsupported_platforms: true,
+            },
+            supply_chain: SupplyChainConfig {
+                require_signed_manifest: true,
+                manifest_path: Some(PathBuf::from("manifest.toml")),
+                signature_path: Some(PathBuf::from("manifest.sig")),
+                public_key_path: Some(PathBuf::from("manifest.pub")),
+            },
+            logging: LoggingConfig {
+                level: LogLevel::Info,
+            },
+            audit: None,
+        }
+    }
+
+    #[test]
+    fn dme_profile_accepts_bridged_mode() {
+        let cfg = base_config(NetworkMode::Bridged);
+        assert!(validate_dme_profile(&cfg).is_ok());
+    }
+
+    #[test]
+    fn dme_profile_rejects_user_mode_networking() {
+        let cfg = base_config(NetworkMode::User);
+        let err = validate_dme_profile(&cfg).expect_err("user mode must be rejected");
+
+        match err {
+            AppError::ConfigValidation(msg) => {
+                assert!(msg.contains("network.mode=bridged"));
+            }
+            other => panic!("unexpected error: {other}"),
+        }
+    }
+
+    #[test]
+    fn dme_profile_rejects_disabled_networking() {
+        let cfg = base_config(NetworkMode::Disabled);
+        let err = validate_dme_profile(&cfg).expect_err("disabled networking must be rejected");
+
+        match err {
+            AppError::ConfigValidation(msg) => {
+                assert!(msg.contains("network.mode=bridged"));
+            }
+            other => panic!("unexpected error: {other}"),
+        }
+    }
 }

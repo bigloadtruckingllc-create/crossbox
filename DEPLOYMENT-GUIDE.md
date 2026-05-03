@@ -7,15 +7,21 @@ Compile the orchestrator and transfer the required assets to the target host.
 
 ```bash
 cargo build --release
-scp target/release/crossbox dme.linux.toml dme-appliance.qcow2 user@clinic-host:/tmp/
+scp target/release/crossbox dme.linux.toml dme-appliance.qcow2 \
+  infrastructure/scripts/install-identity-payload.sh \
+  infrastructure/systemd/crossbox-dme.service \
+  user@clinic-host:/tmp/
 ```
 
 On the target host, move the assets to the persistent application directory:
 
 ```bash
 sudo mkdir -p /opt/dme
+sudo mkdir -p /opt/dme/scripts
 sudo mv /tmp/crossbox /tmp/dme.linux.toml /tmp/dme-appliance.qcow2 /opt/dme/
+sudo mv /tmp/install-identity-payload.sh /opt/dme/scripts/
 sudo chmod +x /opt/dme/crossbox
+sudo chmod +x /opt/dme/scripts/install-identity-payload.sh
 ```
 
 ## 2. Host Network Hardening
@@ -25,7 +31,7 @@ The appliance requires a direct Layer 2 bridge to the clinic router.
 
 ```bash
 sudo apt-get update
-sudo apt-get install -y qemu-system-x86 qemu-utils bridge-utils
+sudo apt-get install -y qemu-system-x86 qemu-utils bridge-utils xorriso
 ```
 
 2. Configure Netplan, for example at `/etc/netplan/01-netcfg.yaml`:
@@ -66,7 +72,34 @@ sha256sum /usr/bin/qemu-system-x86_64
 
 Replace `runtime.expected_sha256` in `/opt/dme/dme.linux.toml` with the returned 64-character hash.
 
-## 4. Preflight Validation
+## 4. Install The Encrypted Identity Payload
+Before the guest can authenticate to the cloud, decrypt the enrolled identity payload from the cloud host and convert it into the read-only ISO referenced by `vm.identity_cdrom`.
+
+On your local machine, transfer the encrypted payload to the clinic host:
+
+```bash
+scp ./<device-id>-identity.tar.gz.enc user@clinic-host:/tmp/
+```
+
+On the clinic host, install it:
+
+```bash
+cd /opt/dme
+sudo ./scripts/install-identity-payload.sh --payload /tmp/<device-id>-identity.tar.gz.enc
+```
+
+This writes:
+- `/opt/dme/certs/client.crt`
+- `/opt/dme/certs/client.key`
+- `/opt/dme/certs/ca.crt`
+- `/opt/dme/certs/intermediate_ca.crt`
+- `/opt/dme/certs/device_id.txt`
+- `/opt/dme/certs/deployment_id.txt`
+- `/opt/dme/dme-identity.iso`
+
+The launcher injects `/opt/dme/dme-identity.iso` into the guest as a read-only CDROM so the appliance can import its cloud identity without relying on mutable host path passthrough.
+
+## 5. Preflight Validation
 Do not launch until the built-in gate passes.
 
 ```bash
@@ -81,7 +114,7 @@ A clean exit confirms:
 - `/etc/qemu/bridge.conf` explicitly contains `allow br0`
 - the bridged MAC policy resolves safely
 
-## 5. Daemonization With Systemd
+## 6. Daemonization With Systemd
 Install and enable the service so the appliance survives SSH disconnects and reboots automatically.
 
 ```bash
@@ -90,7 +123,7 @@ sudo systemctl daemon-reload
 sudo systemctl enable --now crossbox-dme.service
 ```
 
-## 6. Verification
+## 7. Verification
 Check service state and logs:
 
 ```bash
@@ -98,9 +131,9 @@ sudo systemctl status crossbox-dme.service
 sudo journalctl -fu crossbox-dme.service
 ```
 
-Then check the clinic router DHCP table to find the appliance IP address derived from the deterministic bridged MAC, and point the POS client at that address.
+Then verify the guest imports the identity materials from the read-only ISO and uses them to reach the cloud on port 7443. Only after successful mTLS registration should you point POS clients at the appliance IP from the clinic router DHCP table.
 
-## 7. Windows Host Deployment
+## 8. Windows Host Deployment
 Use this path when deploying on top of Windows instead of Linux.
 
 ### 7a. Prerequisite Check (run first)

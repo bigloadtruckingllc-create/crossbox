@@ -33,6 +33,8 @@ pub struct VmConfig {
     pub cpu_cores: u8,
     pub memory_mib: u32,
     pub disk_image: PathBuf,
+    #[serde(default)]
+    pub identity_cdrom: Option<PathBuf>,
     pub disk_format: DiskFormat,
     pub firmware: Firmware,
     pub headless: bool,
@@ -196,6 +198,35 @@ fn validate(config_path: &Path, cfg: &AppConfig) -> AppResult<()> {
             "vm.disk_image must be a file: {}",
             disk.display()
         )));
+    }
+
+    if let Some(identity_cdrom) = cfg.vm.identity_cdrom.as_deref() {
+        let image = resolve_path(config_path, identity_cdrom);
+        if !image.exists() {
+            return Err(AppError::ConfigValidation(format!(
+                "vm.identity_cdrom does not exist: {}",
+                image.display()
+            )));
+        }
+
+        let metadata = fs::symlink_metadata(&image).map_err(|source| AppError::Io {
+            path: image.clone(),
+            source,
+        })?;
+
+        if metadata.file_type().is_symlink() {
+            return Err(AppError::Security(format!(
+                "vm.identity_cdrom must not be a symlink: {}",
+                image.display()
+            )));
+        }
+
+        if !metadata.is_file() {
+            return Err(AppError::ConfigValidation(format!(
+                "vm.identity_cdrom must be a regular file: {}",
+                image.display()
+            )));
+        }
     }
 
     if cfg.security.require_sha256 {
