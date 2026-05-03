@@ -109,6 +109,10 @@ if [[ ! -f "$BUNDLE_DIR/verify-host-deployment.sh" ]]; then
   echo "warn: bundle is missing verify-host-deployment.sh; post-boot verification script will not be staged" >&2
 fi
 
+if [[ ! -f "$BUNDLE_DIR/verify-cloud-readiness.sh" ]]; then
+  echo "warn: bundle is missing verify-cloud-readiness.sh; cloud mTLS readiness probe will not be staged" >&2
+fi
+
 echo "[1/7] Installing host dependencies..."
 export DEBIAN_FRONTEND=noninteractive
 apt-get update -y
@@ -126,6 +130,9 @@ install -m 0640 "$BUNDLE_DIR/dme.linux.toml" "$DEPLOY_DIR/dme.linux.toml"
 install -m 0750 "$BUNDLE_DIR/install-identity-payload.sh" "$DEPLOY_DIR/scripts/install-identity-payload.sh"
 if [[ -f "$BUNDLE_DIR/verify-host-deployment.sh" ]]; then
   install -m 0750 "$BUNDLE_DIR/verify-host-deployment.sh" "$DEPLOY_DIR/scripts/verify-host-deployment.sh"
+fi
+if [[ -f "$BUNDLE_DIR/verify-cloud-readiness.sh" ]]; then
+  install -m 0750 "$BUNDLE_DIR/verify-cloud-readiness.sh" "$DEPLOY_DIR/scripts/verify-cloud-readiness.sh"
 fi
 install -m 0644 "$BUNDLE_DIR/crossbox-dme.service" /etc/systemd/system/crossbox-dme.service
 
@@ -202,4 +209,7 @@ echo "success: deployment completed"
 echo "follow logs with: sudo journalctl -fu crossbox-dme.service"
 if [[ -f "$DEPLOY_DIR/scripts/verify-host-deployment.sh" ]]; then
   echo "run post-boot verification: sudo $DEPLOY_DIR/scripts/verify-host-deployment.sh"
+fi
+if [[ -f "$DEPLOY_DIR/scripts/verify-cloud-readiness.sh" ]]; then
+  echo "run cloud mTLS probe:      sudo $DEPLOY_DIR/scripts/verify-cloud-readiness.sh"
 fi

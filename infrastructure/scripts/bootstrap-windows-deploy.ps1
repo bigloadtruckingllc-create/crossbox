@@ -86,6 +86,7 @@ Write-Step "Staging deployment files"
 New-Item -ItemType Directory -Path $DeployDir -Force | Out-Null
 New-Item -ItemType Directory -Path (Join-Path $DeployDir "manifests") -Force | Out-Null
 New-Item -ItemType Directory -Path (Join-Path $DeployDir "audit") -Force | Out-Null
+New-Item -ItemType Directory -Path (Join-Path $DeployDir "scripts") -Force | Out-Null
 
 Copy-Item -LiteralPath $crossbox -Destination (Join-Path $DeployDir "crossbox.exe") -Force
 Copy-Item -LiteralPath $config -Destination (Join-Path $DeployDir "dme.windows.toml") -Force
@@ -95,6 +96,19 @@ Copy-Item -LiteralPath $IdentityIso -Destination (Join-Path $DeployDir "dme-iden
 $manifestsSrc = Join-Path $BundleDir "manifests"
 if (Test-Path -LiteralPath $manifestsSrc) {
     Copy-Item -Path (Join-Path $manifestsSrc "*") -Destination (Join-Path $DeployDir "manifests") -Recurse -Force
+}
+
+$scriptsSrc = Join-Path $BundleDir "scripts"
+if (Test-Path -LiteralPath $scriptsSrc) {
+    $verifyHostScript = Join-Path $scriptsSrc "verify-windows-deployment.ps1"
+    if (Test-Path -LiteralPath $verifyHostScript) {
+        Copy-Item -LiteralPath $verifyHostScript -Destination (Join-Path $DeployDir "scripts\verify-windows-deployment.ps1") -Force
+    }
+
+    $verifyCloudScript = Join-Path $scriptsSrc "verify-windows-cloud-readiness.ps1"
+    if (Test-Path -LiteralPath $verifyCloudScript) {
+        Copy-Item -LiteralPath $verifyCloudScript -Destination (Join-Path $DeployDir "scripts\verify-windows-cloud-readiness.ps1") -Force
+    }
 }
 
 Write-Step "Validating TAP adapter exists"
@@ -141,3 +155,9 @@ sc.exe start $ServiceName | Out-Null
 Write-Step "Deployment complete"
 Write-Host "Service: $ServiceName"
 Write-Host "Logs: Event Viewer -> Windows Logs -> Application/System"
+if (Test-Path -LiteralPath (Join-Path $DeployDir "scripts\verify-windows-deployment.ps1")) {
+    Write-Host "Post-boot verifier: powershell -NoProfile -ExecutionPolicy Bypass -File '$DeployDir\scripts\verify-windows-deployment.ps1'"
+}
+if (Test-Path -LiteralPath (Join-Path $DeployDir "scripts\verify-windows-cloud-readiness.ps1")) {
+    Write-Host "Cloud mTLS probe:   powershell -NoProfile -ExecutionPolicy Bypass -File '$DeployDir\scripts\verify-windows-cloud-readiness.ps1'"
+}

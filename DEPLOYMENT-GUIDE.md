@@ -10,7 +10,9 @@ cargo build --release
 scp target/release/crossbox dme.linux.toml dme-appliance.qcow2 \
   infrastructure/scripts/install-identity-payload.sh \
   infrastructure/scripts/verify-host-deployment.sh \
+  infrastructure/scripts/verify-cloud-readiness.sh \
   infrastructure/scripts/verify-windows-deployment.ps1 \
+  infrastructure/scripts/verify-windows-cloud-readiness.ps1 \
   infrastructure/systemd/crossbox-dme.service \
   user@clinic-host:/tmp/
 ```
@@ -21,10 +23,11 @@ On the target host, move the assets to the persistent application directory:
 sudo mkdir -p /opt/dme
 sudo mkdir -p /opt/dme/scripts
 sudo mv /tmp/crossbox /tmp/dme.linux.toml /tmp/dme-appliance.qcow2 /opt/dme/
-sudo mv /tmp/install-identity-payload.sh /tmp/verify-host-deployment.sh /opt/dme/scripts/
+sudo mv /tmp/install-identity-payload.sh /tmp/verify-host-deployment.sh /tmp/verify-cloud-readiness.sh /opt/dme/scripts/
 sudo chmod +x /opt/dme/crossbox
 sudo chmod +x /opt/dme/scripts/install-identity-payload.sh
 sudo chmod +x /opt/dme/scripts/verify-host-deployment.sh
+sudo chmod +x /opt/dme/scripts/verify-cloud-readiness.sh
 ```
 
 ## 2. Host Network Hardening
@@ -148,6 +151,17 @@ This verifier fails closed if any required condition is missing:
 - audit log includes `PREFLIGHT_PASS` and `VM_LAUNCH_START`
 - `crossbox-dme.service` is active
 
+Run the cloud acceptance probe (recommended) to verify host identity can complete an mTLS handshake on the cloud 7443 plane:
+
+```bash
+sudo /opt/dme/scripts/verify-cloud-readiness.sh
+```
+
+The cloud probe exits 0 only when:
+- client cert/key/CA files are present
+- endpoint URL is present (from `cloud_api_url.txt` or `--cloud-url`)
+- mTLS handshake succeeds and cloud returns an HTTP status
+
 Then verify the guest imports the identity materials from the read-only ISO and uses them to reach the cloud on port 7443. Only after successful mTLS registration should you point POS clients at the appliance IP from the clinic router DHCP table.
 
 ## 8. Windows Host Deployment
@@ -208,6 +222,10 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\bootstrap-windows-
 
 The script stages files (including `dme-identity.iso`), pins `runtime.expected_sha256`, rewrites `vm.identity_cdrom` to `C:/opt/dme/dme-identity.iso`, runs `crossbox preflight`, and installs/starts the Windows service `crossbox-dme`.
 
+When present in the release bundle under `scripts/`, it also stages:
+- `C:\opt\dme\scripts\verify-windows-deployment.ps1`
+- `C:\opt\dme\scripts\verify-windows-cloud-readiness.ps1`
+
 ### 7d. Post-Boot Verification (recommended)
 
 Run from an elevated PowerShell prompt:
@@ -225,6 +243,23 @@ The verifier returns exit code 0 only when all checks pass:
 - audit log contains `PREFLIGHT_PASS` and `VM_LAUNCH_START`
 - Windows service is running
 
+### 7e. Cloud mTLS Readiness (recommended)
+
+Run from an elevated PowerShell prompt:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\verify-windows-cloud-readiness.ps1 `
+  -CloudUrl 'https://cloud.example.com:7443' `
+  -CertsDir 'C:\opt\dme\certs'
+```
+
+If `C:\opt\dme\certs\cloud_api_url.txt` exists, `-CloudUrl` can be omitted.
+
+The cloud probe exits 0 only when:
+- client cert/key/CA files are present
+- mTLS handshake succeeds
+- cloud returns an HTTP status code
+
 ### Windows Troubleshooting
 
 - `BundleDir not found`: verify `-BundleDir` points to the extracted release folder that contains `crossbox.exe` and `dme.windows.toml`.
@@ -234,3 +269,4 @@ The verifier returns exit code 0 only when all checks pass:
 - `QEMU binary not found`: install QEMU (`winget install --id QEMU.QEMU`) then rerun, or add `-AutoInstallQemu` to the bootstrap command.
 - `TAP adapter not found`: install the OpenVPN TAP driver and create an adapter whose name matches `-TapAdapterName`.
 - Post-boot verifier fails on audit checks: inspect the latest records under `C:\opt\dme\audit\dme-cloud.audit.log` and check service logs in Event Viewer before exposing POS clients.
+- Cloud readiness probe fails: verify the enrolled cert set under `C:\opt\dme\certs`, confirm cloud URL/port `7443`, and validate outbound clinic firewall rules to the cloud endpoint.
