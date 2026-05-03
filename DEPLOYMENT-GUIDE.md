@@ -109,6 +109,7 @@ sudo ./crossbox preflight --config ./dme.linux.toml
 
 A clean exit confirms:
 - the config is valid
+- `vm.identity_cdrom` is configured and the identity ISO exists on disk
 - the host QEMU binary matches the pinned sha256
 - `qemu-bridge-helper` exists and has the setuid bit
 - `/etc/qemu/bridge.conf` explicitly contains `allow br0`

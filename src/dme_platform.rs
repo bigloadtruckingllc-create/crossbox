@@ -32,6 +32,13 @@ pub fn validate_dme_profile(cfg: &AppConfig) -> AppResult<()> {
         ));
     }
 
+    if cfg.vm.identity_cdrom.is_none() {
+        return Err(AppError::ConfigValidation(
+            "DME platform requires vm.identity_cdrom to be set to the read-only identity ISO (for example /opt/dme/dme-identity.iso)"
+                .to_string(),
+        ));
+    }
+
     match cfg.network.mode {
         NetworkMode::Disabled | NetworkMode::User => {
             return Err(AppError::ConfigValidation(
@@ -164,13 +171,28 @@ mod tests {
 
     #[test]
     fn dme_profile_accepts_bridged_mode() {
-        let cfg = base_config(NetworkMode::Bridged);
+        let mut cfg = base_config(NetworkMode::Bridged);
+        cfg.vm.identity_cdrom = Some(PathBuf::from("identity.iso"));
         assert!(validate_dme_profile(&cfg).is_ok());
     }
 
     #[test]
+    fn dme_profile_rejects_missing_identity_cdrom() {
+        let cfg = base_config(NetworkMode::Bridged);
+        let err = validate_dme_profile(&cfg).expect_err("missing identity cdrom must be rejected");
+
+        match err {
+            AppError::ConfigValidation(msg) => {
+                assert!(msg.contains("vm.identity_cdrom"));
+            }
+            other => panic!("unexpected error: {other}"),
+        }
+    }
+
+    #[test]
     fn dme_profile_rejects_user_mode_networking() {
-        let cfg = base_config(NetworkMode::User);
+        let mut cfg = base_config(NetworkMode::User);
+        cfg.vm.identity_cdrom = Some(PathBuf::from("identity.iso"));
         let err = validate_dme_profile(&cfg).expect_err("user mode must be rejected");
 
         match err {
@@ -183,7 +205,8 @@ mod tests {
 
     #[test]
     fn dme_profile_rejects_disabled_networking() {
-        let cfg = base_config(NetworkMode::Disabled);
+        let mut cfg = base_config(NetworkMode::Disabled);
+        cfg.vm.identity_cdrom = Some(PathBuf::from("identity.iso"));
         let err = validate_dme_profile(&cfg).expect_err("disabled networking must be rejected");
 
         match err {

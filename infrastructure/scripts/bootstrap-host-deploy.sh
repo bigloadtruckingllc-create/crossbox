@@ -164,9 +164,20 @@ QEMU_HASH="$(sha256sum "$QEMU_BIN" | awk '{print $1}')"
 sed -i -E "s|^binary_path = .*|binary_path = \"/usr/bin/qemu-system-x86_64\"|" "$CONFIG_PATH"
 sed -i -E "s|^expected_sha256 = .*|expected_sha256 = \"$QEMU_HASH\"|" "$CONFIG_PATH"
 sed -i -E "s|^disk_image = .*|disk_image = \"$DEPLOY_DIR/dme-appliance.qcow2\"|" "$CONFIG_PATH"
+sed -i -E "s|^identity_cdrom = .*|identity_cdrom = \"$DEPLOY_DIR/dme-identity.iso\"|" "$CONFIG_PATH"
 sed -i -E "s|^mode = .*|mode = \"bridged\"|" "$CONFIG_PATH"
 sed -i -E "s|^bridge_interface = .*|bridge_interface = \"$BRIDGE_NAME\"|" "$CONFIG_PATH"
 sed -i -E "s|^mac_address = .*|mac_address = \"auto\"|" "$CONFIG_PATH"
+
+if [[ ! -f "$DEPLOY_DIR/dme-identity.iso" ]]; then
+  cat >&2 <<EOF
+fatal: identity ISO not found at $DEPLOY_DIR/dme-identity.iso.
+Run the identity installer before preflight:
+  cd $DEPLOY_DIR
+  sudo ./scripts/install-identity-payload.sh --payload /tmp/<device-id>-identity.tar.gz.enc
+EOF
+  exit 1
+fi
 
 echo "[5/7] Running preflight gate..."
 "$DEPLOY_DIR/crossbox" preflight --config "$CONFIG_PATH"
