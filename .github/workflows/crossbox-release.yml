@@ -21,6 +21,14 @@ jobs:
       - name: Run tests
         run: cargo test --locked --all-targets -- --nocapture
 
+      - name: Clippy lint
+        run: cargo clippy --locked --all-targets -- -D warnings
+
+      - name: Security audit
+        run: |
+          cargo install cargo-audit --quiet
+          cargo audit
+
       - name: Build release binary
         run: cargo build --release --locked
 
@@ -128,6 +136,39 @@ jobs:
           done
 
           echo "all shell scripts passed syntax check"
+
+      - name: Parse-check bundled PowerShell scripts
+        run: |
+          set -euo pipefail
+          tmp_dir="$(mktemp -d)"
+          trap 'rm -rf "$tmp_dir"' EXIT
+
+          tar -C "$tmp_dir" -xzf dist/crossbox-linux-bundle.tar.gz
+          bundle_root="$tmp_dir/crossbox-linux"
+
+          ps1_scripts=(
+            "scripts/bootstrap-windows-deploy.ps1"
+            "scripts/check-windows-prereqs.ps1"
+            "scripts/install-windows-host-prereqs.ps1"
+            "scripts/verify-windows-deployment.ps1"
+            "scripts/verify-windows-cloud-readiness.ps1"
+            "scripts/verify-windows-deployment-gate.ps1"
+          )
+
+          for rel_path in "${ps1_scripts[@]}"; do
+            pwsh -NoProfile -NonInteractive -Command "
+              \$null = [System.Management.Automation.Language.Parser]::ParseFile(
+                '$bundle_root/$rel_path', [ref]\$null, [ref]\$errors
+              )
+              if (\$errors.Count -gt 0) {
+                \$errors | ForEach-Object { Write-Error \$_.Message }
+                exit 1
+              }
+            "
+            echo "syntax ok: $rel_path"
+          done
+
+          echo "all PowerShell scripts passed syntax check"
 
       - name: Publish GitHub Release Assets
         uses: softprops/action-gh-release@v2
