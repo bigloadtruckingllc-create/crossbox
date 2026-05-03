@@ -18,6 +18,31 @@ jobs:
       - name: Install Rust toolchain
         uses: dtolnay/rust-toolchain@stable
 
+      - name: Cache Cargo registry and build artifacts
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            ~/.cargo/git/db
+            target
+          key: ${{ runner.os }}-cargo-${{ hashFiles('**/Cargo.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-cargo-
+
+      - name: Cache cargo-audit and cargo-deny binaries
+        id: cache-tools
+        uses: actions/cache@v4
+        with:
+          path: ~/.cargo/bin
+          key: ${{ runner.os }}-cargo-tools-audit-deny-v1
+
+      - name: Install cargo-audit and cargo-deny
+        if: steps.cache-tools.outputs.cache-hit != 'true'
+        run: |
+          cargo install cargo-audit --quiet
+          cargo install cargo-deny --quiet
+
       - name: Run tests
         run: cargo test --locked --all-targets -- --nocapture
 
@@ -25,14 +50,10 @@ jobs:
         run: cargo clippy --locked --all-targets -- -D warnings
 
       - name: Security audit
-        run: |
-          cargo install cargo-audit --quiet
-          cargo audit
+        run: cargo audit
 
       - name: License and policy check
-        run: |
-          cargo install cargo-deny --quiet
-          cargo deny check
+        run: cargo deny check
 
       - name: Build release binary
         run: cargo build --release --locked
