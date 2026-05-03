@@ -9,6 +9,9 @@
 .PARAMETER DiskImage
     Full path to the appliance disk image (.qcow2).
 
+.PARAMETER IdentityIso
+    Full path to the identity ISO generated from the encrypted enrollment payload.
+
 .PARAMETER QemuPath
     Full path to qemu-system-x86_64.exe. Auto-discovered if omitted.
 
@@ -16,13 +19,15 @@
     Windows network adapter name for TAP/bridge networking.
 
 .EXAMPLE
-    .\check-windows-prereqs.ps1 -BundleDir . -DiskImage C:\opt\images\dme-appliance.qcow2
+    .\check-windows-prereqs.ps1 -BundleDir . -DiskImage C:\opt\images\dme-appliance.qcow2 -IdentityIso C:\opt\images\dme-identity.iso
 #>
 Param(
     [Parameter(Mandatory = $true)]
     [string]$BundleDir,
     [Parameter(Mandatory = $true)]
     [string]$DiskImage,
+    [Parameter(Mandatory = $true)]
+    [string]$IdentityIso,
     [string]$QemuPath = 'C:\Program Files\qemu\qemu-system-x86_64.exe',
     [string]$TapAdapterName = 'Ethernet TAP'
 )
@@ -90,6 +95,10 @@ Write-Host 'Disk Image' -ForegroundColor White
 Write-Check -Ok (Test-Path -LiteralPath $DiskImage) `
     -Label "Disk image exists: $DiskImage" `
     -Detail "Obtain the appliance .qcow2 from the release artefacts and pass -DiskImage 'C:\opt\images\dme-appliance.qcow2'"
+
+Write-Check -Ok (Test-Path -LiteralPath $IdentityIso) `
+    -Label "Identity ISO exists: $IdentityIso" `
+    -Detail "Generate and transfer dme-identity.iso from the enrollment payload, then pass -IdentityIso 'C:\opt\images\dme-identity.iso'"
 
 Write-Host ''
 

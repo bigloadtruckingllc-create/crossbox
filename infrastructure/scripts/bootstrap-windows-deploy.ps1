@@ -3,6 +3,8 @@ Param(
     [string]$BundleDir,
     [Parameter(Mandatory = $true)]
     [string]$DiskImage,
+    [Parameter(Mandatory = $true)]
+    [string]$IdentityIso,
     [string]$DeployDir = 'C:\opt\dme',
     [string]$QemuPath = 'C:\Program Files\qemu\qemu-system-x86_64.exe',
     [string]$TapAdapterName = 'Ethernet TAP',
@@ -45,6 +47,9 @@ if (-not (Test-Path -LiteralPath $BundleDir)) {
 if (-not (Test-Path -LiteralPath $DiskImage)) {
     throw "DiskImage not found: $DiskImage. Provide the full path to an existing .qcow2 file, e.g. -DiskImage 'C:\opt\images\dme-appliance.qcow2'"
 }
+if (-not (Test-Path -LiteralPath $IdentityIso)) {
+    throw "IdentityIso not found: $IdentityIso. Provide the full path to an existing dme-identity.iso built from the encrypted enrollment payload."
+}
 
 $crossbox = Join-Path $BundleDir "crossbox.exe"
 $config = Join-Path $BundleDir "dme.windows.toml"
@@ -85,6 +90,7 @@ New-Item -ItemType Directory -Path (Join-Path $DeployDir "audit") -Force | Out-N
 Copy-Item -LiteralPath $crossbox -Destination (Join-Path $DeployDir "crossbox.exe") -Force
 Copy-Item -LiteralPath $config -Destination (Join-Path $DeployDir "dme.windows.toml") -Force
 Copy-Item -LiteralPath $DiskImage -Destination (Join-Path $DeployDir "dme-appliance.qcow2") -Force
+Copy-Item -LiteralPath $IdentityIso -Destination (Join-Path $DeployDir "dme-identity.iso") -Force
 
 $manifestsSrc = Join-Path $BundleDir "manifests"
 if (Test-Path -LiteralPath $manifestsSrc) {
@@ -103,9 +109,11 @@ $configPath = Join-Path $DeployDir "dme.windows.toml"
 $configRaw = Get-Content -LiteralPath $configPath -Raw
 $qemuPathToml = ($QemuPath -replace '\\', '/')
 $diskPathToml = (($DeployDir -replace '\\', '/') + '/dme-appliance.qcow2')
+$identityIsoToml = (($DeployDir -replace '\\', '/') + '/dme-identity.iso')
 $configRaw = [regex]::Replace($configRaw, '^binary_path\s*=\s*".*"', ('binary_path = "{0}"' -f $qemuPathToml), [System.Text.RegularExpressions.RegexOptions]::Multiline)
 $configRaw = [regex]::Replace($configRaw, '^expected_sha256\s*=\s*".*"', ('expected_sha256 = "{0}"' -f $qemuHash), [System.Text.RegularExpressions.RegexOptions]::Multiline)
 $configRaw = [regex]::Replace($configRaw, '^disk_image\s*=\s*".*"', ('disk_image = "{0}"' -f $diskPathToml), [System.Text.RegularExpressions.RegexOptions]::Multiline)
+$configRaw = [regex]::Replace($configRaw, '^identity_cdrom\s*=\s*".*"', ('identity_cdrom = "{0}"' -f $identityIsoToml), [System.Text.RegularExpressions.RegexOptions]::Multiline)
 $configRaw = [regex]::Replace($configRaw, '^bridge_interface\s*=\s*".*"', ('bridge_interface = "{0}"' -f $TapAdapterName), [System.Text.RegularExpressions.RegexOptions]::Multiline)
 Set-Content -LiteralPath $configPath -Value $configRaw -NoNewline
 

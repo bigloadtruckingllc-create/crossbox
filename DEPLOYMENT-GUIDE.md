@@ -145,12 +145,14 @@ Before staging, run the read-only prereq-check script to confirm all host requir
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\check-windows-prereqs.ps1 `
   -BundleDir . `
   -DiskImage 'C:\opt\images\dme-appliance.qcow2' `
+  -IdentityIso 'C:\opt\images\dme-identity.iso' `
   -TapAdapterName 'Ethernet TAP'
 ```
 
 The script exits 0 if every check passes and 1 if any fail, printing PASS/FAIL for each item:
 - BundleDir present and contains `crossbox.exe` and `dme.windows.toml`
 - Disk image file exists
+- Identity ISO file exists (built from encrypted enrollment payload)
 - QEMU binary found (auto-discovers default paths and `$env:PATH`)
 - `qemu-img.exe` present alongside QEMU binary
 - TAP adapter present and enabled
@@ -161,6 +163,7 @@ Prerequisites:
 - **QEMU** – install via winget: `winget install --id SoftwareFreedomConservancy.QEMU -e --source winget`
 - **TAP adapter** – install the OpenVPN TAP driver (or equivalent) and name the adapter to match `-TapAdapterName` (default: `Ethernet TAP`)
 - **Disk image** – obtain `dme-appliance.qcow2` from the release artefacts and place it at the path you will pass as `-DiskImage`
+- **Identity ISO** – obtain `dme-identity.iso` generated from the encrypted enrollment payload and place it at the path you will pass as `-IdentityIso`
 - **Release bundle** – extract the release archive; it must contain `crossbox.exe`, `dme.windows.toml`, and `scripts/`
 
 ### 7c. Bootstrap
@@ -171,6 +174,7 @@ Run from an **elevated** PowerShell prompt:
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\bootstrap-windows-deploy.ps1 `
   -BundleDir . `
   -DiskImage 'C:\opt\images\dme-appliance.qcow2' `
+  -IdentityIso 'C:\opt\images\dme-identity.iso' `
   -DeployDir 'C:\opt\dme' `
   -QemuPath 'C:\Program Files\qemu\qemu-system-x86_64.exe' `
   -TapAdapterName 'Ethernet TAP'
@@ -182,15 +186,17 @@ Add `-AutoInstallQemu` to let the script install QEMU automatically via `winget`
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\bootstrap-windows-deploy.ps1 `
   -BundleDir . `
   -DiskImage 'C:\opt\images\dme-appliance.qcow2' `
+  -IdentityIso 'C:\opt\images\dme-identity.iso' `
   -AutoInstallQemu
 ```
 
-The script stages files, pins `runtime.expected_sha256`, runs `crossbox preflight`, and installs/starts the Windows service `crossbox-dme`.
+The script stages files (including `dme-identity.iso`), pins `runtime.expected_sha256`, rewrites `vm.identity_cdrom` to `C:/opt/dme/dme-identity.iso`, runs `crossbox preflight`, and installs/starts the Windows service `crossbox-dme`.
 
 ### Windows Troubleshooting
 
 - `BundleDir not found`: verify `-BundleDir` points to the extracted release folder that contains `crossbox.exe` and `dme.windows.toml`.
 - `DiskImage not found`: pass the full path to an existing qcow2 image, for example `-DiskImage 'C:\opt\images\dme-appliance.qcow2'`.
+- `IdentityIso not found`: pass the full path to the generated identity ISO, for example `-IdentityIso 'C:\opt\images\dme-identity.iso'`.
 - `C:\Program : The term 'C:\Program' is not recognized`: a path with spaces was not quoted. Always wrap spaced paths in single quotes: `-QemuPath 'C:\Program Files\qemu\qemu-system-x86_64.exe'`.
 - `QEMU binary not found`: install QEMU (`winget install --id QEMU.QEMU`) then rerun, or add `-AutoInstallQemu` to the bootstrap command.
 - `TAP adapter not found`: install the OpenVPN TAP driver and create an adapter whose name matches `-TapAdapterName`.
