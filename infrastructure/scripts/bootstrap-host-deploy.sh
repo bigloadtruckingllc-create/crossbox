@@ -7,6 +7,19 @@ DEPLOY_DIR="/opt/dme"
 BRIDGE_NAME="br0"
 CONFIG_PATH=""
 
+resolve_bundle_script() {
+  local name="$1"
+  if [[ -f "$BUNDLE_DIR/$name" ]]; then
+    printf '%s' "$BUNDLE_DIR/$name"
+    return 0
+  fi
+  if [[ -f "$BUNDLE_DIR/scripts/$name" ]]; then
+    printf '%s' "$BUNDLE_DIR/scripts/$name"
+    return 0
+  fi
+  return 1
+}
+
 usage() {
   cat <<'USAGE'
 Usage:
@@ -100,20 +113,24 @@ if [[ ! -f "$BUNDLE_DIR/crossbox-dme.service" ]]; then
   exit 1
 fi
 
-if [[ ! -f "$BUNDLE_DIR/install-identity-payload.sh" ]]; then
-  echo "fatal: bundle is missing identity installer: $BUNDLE_DIR/install-identity-payload.sh" >&2
+IDENTITY_INSTALLER_SRC="$(resolve_bundle_script install-identity-payload.sh || true)"
+if [[ -z "$IDENTITY_INSTALLER_SRC" ]]; then
+  echo "fatal: bundle is missing identity installer (expected at $BUNDLE_DIR/install-identity-payload.sh or $BUNDLE_DIR/scripts/install-identity-payload.sh)" >&2
   exit 1
 fi
 
-if [[ ! -f "$BUNDLE_DIR/verify-host-deployment.sh" ]]; then
+VERIFY_HOST_SRC="$(resolve_bundle_script verify-host-deployment.sh || true)"
+if [[ -z "$VERIFY_HOST_SRC" ]]; then
   echo "warn: bundle is missing verify-host-deployment.sh; post-boot verification script will not be staged" >&2
 fi
 
-if [[ ! -f "$BUNDLE_DIR/verify-cloud-readiness.sh" ]]; then
+VERIFY_CLOUD_SRC="$(resolve_bundle_script verify-cloud-readiness.sh || true)"
+if [[ -z "$VERIFY_CLOUD_SRC" ]]; then
   echo "warn: bundle is missing verify-cloud-readiness.sh; cloud mTLS readiness probe will not be staged" >&2
 fi
 
-if [[ ! -f "$BUNDLE_DIR/verify-deployment-gate.sh" ]]; then
+VERIFY_GATE_SRC="$(resolve_bundle_script verify-deployment-gate.sh || true)"
+if [[ -z "$VERIFY_GATE_SRC" ]]; then
   echo "warn: bundle is missing verify-deployment-gate.sh; unified PASS/FAIL gate will not be staged" >&2
 fi
 
@@ -131,15 +148,15 @@ install -d -m 0700 "$DEPLOY_DIR/certs"
 
 install -m 0750 "$BUNDLE_DIR/crossbox" "$DEPLOY_DIR/crossbox"
 install -m 0640 "$BUNDLE_DIR/dme.linux.toml" "$DEPLOY_DIR/dme.linux.toml"
-install -m 0750 "$BUNDLE_DIR/install-identity-payload.sh" "$DEPLOY_DIR/scripts/install-identity-payload.sh"
-if [[ -f "$BUNDLE_DIR/verify-host-deployment.sh" ]]; then
-  install -m 0750 "$BUNDLE_DIR/verify-host-deployment.sh" "$DEPLOY_DIR/scripts/verify-host-deployment.sh"
+install -m 0750 "$IDENTITY_INSTALLER_SRC" "$DEPLOY_DIR/scripts/install-identity-payload.sh"
+if [[ -n "$VERIFY_HOST_SRC" ]]; then
+  install -m 0750 "$VERIFY_HOST_SRC" "$DEPLOY_DIR/scripts/verify-host-deployment.sh"
 fi
-if [[ -f "$BUNDLE_DIR/verify-cloud-readiness.sh" ]]; then
-  install -m 0750 "$BUNDLE_DIR/verify-cloud-readiness.sh" "$DEPLOY_DIR/scripts/verify-cloud-readiness.sh"
+if [[ -n "$VERIFY_CLOUD_SRC" ]]; then
+  install -m 0750 "$VERIFY_CLOUD_SRC" "$DEPLOY_DIR/scripts/verify-cloud-readiness.sh"
 fi
-if [[ -f "$BUNDLE_DIR/verify-deployment-gate.sh" ]]; then
-  install -m 0750 "$BUNDLE_DIR/verify-deployment-gate.sh" "$DEPLOY_DIR/scripts/verify-deployment-gate.sh"
+if [[ -n "$VERIFY_GATE_SRC" ]]; then
+  install -m 0750 "$VERIFY_GATE_SRC" "$DEPLOY_DIR/scripts/verify-deployment-gate.sh"
 fi
 install -m 0644 "$BUNDLE_DIR/crossbox-dme.service" /etc/systemd/system/crossbox-dme.service
 
