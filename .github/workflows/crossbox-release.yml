@@ -29,6 +29,11 @@ jobs:
           cargo install cargo-audit --quiet
           cargo audit
 
+      - name: License and policy check
+        run: |
+          cargo install cargo-deny --quiet
+          cargo deny check
+
       - name: Build release binary
         run: cargo build --release --locked
 
