@@ -11,8 +11,10 @@ scp target/release/crossbox dme.linux.toml dme-appliance.qcow2 \
   infrastructure/scripts/install-identity-payload.sh \
   infrastructure/scripts/verify-host-deployment.sh \
   infrastructure/scripts/verify-cloud-readiness.sh \
+  infrastructure/scripts/verify-deployment-gate.sh \
   infrastructure/scripts/verify-windows-deployment.ps1 \
   infrastructure/scripts/verify-windows-cloud-readiness.ps1 \
+  infrastructure/scripts/verify-windows-deployment-gate.ps1 \
   infrastructure/systemd/crossbox-dme.service \
   user@clinic-host:/tmp/
 ```
@@ -23,11 +25,12 @@ On the target host, move the assets to the persistent application directory:
 sudo mkdir -p /opt/dme
 sudo mkdir -p /opt/dme/scripts
 sudo mv /tmp/crossbox /tmp/dme.linux.toml /tmp/dme-appliance.qcow2 /opt/dme/
-sudo mv /tmp/install-identity-payload.sh /tmp/verify-host-deployment.sh /tmp/verify-cloud-readiness.sh /opt/dme/scripts/
+sudo mv /tmp/install-identity-payload.sh /tmp/verify-host-deployment.sh /tmp/verify-cloud-readiness.sh /tmp/verify-deployment-gate.sh /opt/dme/scripts/
 sudo chmod +x /opt/dme/crossbox
 sudo chmod +x /opt/dme/scripts/install-identity-payload.sh
 sudo chmod +x /opt/dme/scripts/verify-host-deployment.sh
 sudo chmod +x /opt/dme/scripts/verify-cloud-readiness.sh
+sudo chmod +x /opt/dme/scripts/verify-deployment-gate.sh
 ```
 
 ## 2. Host Network Hardening
@@ -162,6 +165,14 @@ The cloud probe exits 0 only when:
 - endpoint URL is present (from `cloud_api_url.txt` or `--cloud-url`)
 - mTLS handshake succeeds and cloud returns an HTTP status
 
+Run the single final gate command (recommended for handoff evidence):
+
+```bash
+sudo /opt/dme/scripts/verify-deployment-gate.sh
+```
+
+This runs both host and cloud verifiers and writes a timestamped report file under `/opt/dme/audit/deployment-gate-<UTC>.txt`.
+
 Then verify the guest imports the identity materials from the read-only ISO and uses them to reach the cloud on port 7443. Only after successful mTLS registration should you point POS clients at the appliance IP from the clinic router DHCP table.
 
 ## 8. Windows Host Deployment
@@ -225,6 +236,7 @@ The script stages files (including `dme-identity.iso`), pins `runtime.expected_s
 When present in the release bundle under `scripts/`, it also stages:
 - `C:\opt\dme\scripts\verify-windows-deployment.ps1`
 - `C:\opt\dme\scripts\verify-windows-cloud-readiness.ps1`
+- `C:\opt\dme\scripts\verify-windows-deployment-gate.ps1`
 
 ### 7d. Post-Boot Verification (recommended)
 
@@ -260,6 +272,18 @@ The cloud probe exits 0 only when:
 - mTLS handshake succeeds
 - cloud returns an HTTP status code
 
+### 7f. Single Final Gate (recommended)
+
+Run from an elevated PowerShell prompt:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\verify-windows-deployment-gate.ps1 `
+  -DeployDir 'C:\opt\dme' `
+  -ServiceName 'crossbox-dme'
+```
+
+This runs both post-boot and cloud readiness probes and writes a timestamped report under `C:\opt\dme\audit\deployment-gate-<UTC>.txt`.
+
 ### Windows Troubleshooting
 
 - `BundleDir not found`: verify `-BundleDir` points to the extracted release folder that contains `crossbox.exe` and `dme.windows.toml`.
@@ -270,3 +294,4 @@ The cloud probe exits 0 only when:
 - `TAP adapter not found`: install the OpenVPN TAP driver and create an adapter whose name matches `-TapAdapterName`.
 - Post-boot verifier fails on audit checks: inspect the latest records under `C:\opt\dme\audit\dme-cloud.audit.log` and check service logs in Event Viewer before exposing POS clients.
 - Cloud readiness probe fails: verify the enrolled cert set under `C:\opt\dme\certs`, confirm cloud URL/port `7443`, and validate outbound clinic firewall rules to the cloud endpoint.
+- Final gate fails: open the generated `deployment-gate-<UTC>.txt` report and remediate the failing subsection before clinic cutover.

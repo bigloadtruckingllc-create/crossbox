@@ -109,6 +109,11 @@ if (Test-Path -LiteralPath $scriptsSrc) {
     if (Test-Path -LiteralPath $verifyCloudScript) {
         Copy-Item -LiteralPath $verifyCloudScript -Destination (Join-Path $DeployDir "scripts\verify-windows-cloud-readiness.ps1") -Force
     }
+
+    $verifyGateScript = Join-Path $scriptsSrc "verify-windows-deployment-gate.ps1"
+    if (Test-Path -LiteralPath $verifyGateScript) {
+        Copy-Item -LiteralPath $verifyGateScript -Destination (Join-Path $DeployDir "scripts\verify-windows-deployment-gate.ps1") -Force
+    }
 }
 
 Write-Step "Validating TAP adapter exists"
@@ -160,4 +165,7 @@ if (Test-Path -LiteralPath (Join-Path $DeployDir "scripts\verify-windows-deploym
 }
 if (Test-Path -LiteralPath (Join-Path $DeployDir "scripts\verify-windows-cloud-readiness.ps1")) {
     Write-Host "Cloud mTLS probe:   powershell -NoProfile -ExecutionPolicy Bypass -File '$DeployDir\scripts\verify-windows-cloud-readiness.ps1'"
+}
+if (Test-Path -LiteralPath (Join-Path $DeployDir "scripts\verify-windows-deployment-gate.ps1")) {
+    Write-Host "Final deploy gate:  powershell -NoProfile -ExecutionPolicy Bypass -File '$DeployDir\scripts\verify-windows-deployment-gate.ps1'"
 }

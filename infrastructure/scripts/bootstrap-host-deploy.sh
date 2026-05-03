@@ -113,6 +113,10 @@ if [[ ! -f "$BUNDLE_DIR/verify-cloud-readiness.sh" ]]; then
   echo "warn: bundle is missing verify-cloud-readiness.sh; cloud mTLS readiness probe will not be staged" >&2
 fi
 
+if [[ ! -f "$BUNDLE_DIR/verify-deployment-gate.sh" ]]; then
+  echo "warn: bundle is missing verify-deployment-gate.sh; unified PASS/FAIL gate will not be staged" >&2
+fi
+
 echo "[1/7] Installing host dependencies..."
 export DEBIAN_FRONTEND=noninteractive
 apt-get update -y
@@ -133,6 +137,9 @@ if [[ -f "$BUNDLE_DIR/verify-host-deployment.sh" ]]; then
 fi
 if [[ -f "$BUNDLE_DIR/verify-cloud-readiness.sh" ]]; then
   install -m 0750 "$BUNDLE_DIR/verify-cloud-readiness.sh" "$DEPLOY_DIR/scripts/verify-cloud-readiness.sh"
+fi
+if [[ -f "$BUNDLE_DIR/verify-deployment-gate.sh" ]]; then
+  install -m 0750 "$BUNDLE_DIR/verify-deployment-gate.sh" "$DEPLOY_DIR/scripts/verify-deployment-gate.sh"
 fi
 install -m 0644 "$BUNDLE_DIR/crossbox-dme.service" /etc/systemd/system/crossbox-dme.service
 
@@ -212,4 +219,7 @@ if [[ -f "$DEPLOY_DIR/scripts/verify-host-deployment.sh" ]]; then
 fi
 if [[ -f "$DEPLOY_DIR/scripts/verify-cloud-readiness.sh" ]]; then
   echo "run cloud mTLS probe:      sudo $DEPLOY_DIR/scripts/verify-cloud-readiness.sh"
+fi
+if [[ -f "$DEPLOY_DIR/scripts/verify-deployment-gate.sh" ]]; then
+  echo "run final deploy gate:     sudo $DEPLOY_DIR/scripts/verify-deployment-gate.sh"
 fi
