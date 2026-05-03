@@ -49,6 +49,62 @@ jobs:
           tar -C dist -czf dist/crossbox-linux-bundle.tar.gz crossbox-linux
           sha256sum dist/crossbox-linux-bundle.tar.gz > dist/crossbox-linux-bundle.tar.gz.sha256
 
+      - name: Smoke-test deployment bundle
+        run: |
+          set -euo pipefail
+          tmp_dir="$(mktemp -d)"
+          trap 'rm -rf "$tmp_dir"' EXIT
+
+          tar -C "$tmp_dir" -xzf dist/crossbox-linux-bundle.tar.gz
+          bundle_root="$tmp_dir/crossbox-linux"
+
+          required_files=(
+            "crossbox"
+            "dme.linux.toml"
+            "dme.windows.toml"
+            "DEPLOYMENT-GUIDE.md"
+            "crossbox-dme.service"
+            "scripts/install-identity-payload.sh"
+            "scripts/bootstrap-host-deploy.sh"
+            "scripts/bootstrap-windows-deploy.ps1"
+            "scripts/check-windows-prereqs.ps1"
+            "scripts/install-windows-host-prereqs.ps1"
+            "scripts/verify-host-deployment.sh"
+            "scripts/verify-cloud-readiness.sh"
+            "scripts/verify-deployment-gate.sh"
+            "scripts/verify-windows-deployment.ps1"
+            "scripts/verify-windows-cloud-readiness.ps1"
+            "scripts/verify-windows-deployment-gate.ps1"
+            "manifests/release-manifest.toml"
+            "manifests/release-manifest.sig.b64"
+            "manifests/release-ed25519-pub.b64"
+          )
+
+          for rel_path in "${required_files[@]}"; do
+            if [[ ! -f "$bundle_root/$rel_path" ]]; then
+              echo "missing required file in bundle: $rel_path" >&2
+              exit 1
+            fi
+          done
+
+          required_exec_shell=(
+            "crossbox"
+            "scripts/install-identity-payload.sh"
+            "scripts/bootstrap-host-deploy.sh"
+            "scripts/verify-host-deployment.sh"
+            "scripts/verify-cloud-readiness.sh"
+            "scripts/verify-deployment-gate.sh"
+          )
+
+          for rel_path in "${required_exec_shell[@]}"; do
+            if [[ ! -x "$bundle_root/$rel_path" ]]; then
+              echo "expected executable bit is missing: $rel_path" >&2
+              exit 1
+            fi
+          done
+
+          echo "bundle smoke-test passed"
+
       - name: Publish GitHub Release Assets
         uses: softprops/action-gh-release@v2
         with:
