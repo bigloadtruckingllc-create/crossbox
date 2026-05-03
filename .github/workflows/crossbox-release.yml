@@ -105,6 +105,30 @@ jobs:
 
           echo "bundle smoke-test passed"
 
+      - name: Parse-check bundled shell scripts
+        run: |
+          set -euo pipefail
+          tmp_dir="$(mktemp -d)"
+          trap 'rm -rf "$tmp_dir"' EXIT
+
+          tar -C "$tmp_dir" -xzf dist/crossbox-linux-bundle.tar.gz
+          bundle_root="$tmp_dir/crossbox-linux"
+
+          shell_scripts=(
+            "scripts/install-identity-payload.sh"
+            "scripts/bootstrap-host-deploy.sh"
+            "scripts/verify-host-deployment.sh"
+            "scripts/verify-cloud-readiness.sh"
+            "scripts/verify-deployment-gate.sh"
+          )
+
+          for rel_path in "${shell_scripts[@]}"; do
+            bash --norc --noprofile -n "$bundle_root/$rel_path"
+            echo "syntax ok: $rel_path"
+          done
+
+          echo "all shell scripts passed syntax check"
+
       - name: Publish GitHub Release Assets
         uses: softprops/action-gh-release@v2
         with:
