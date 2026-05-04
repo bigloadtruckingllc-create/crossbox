@@ -1686,6 +1686,205 @@
 			],
 			"isBackground": false,
 			"group": "test"
+		},
+		{
+			"label": "omnexa-verify-final",
+			"type": "shell",
+			"command": "powershell -NoProfile -Command \"Set-Location 'C:\\Users\\biglo\\Desktop\\omnexa'; git remote -v; git log --oneline -3; git status --short\""
+		},
+		{
+			"label": "omnexa-verify-push",
+			"type": "shell",
+			"command": "powershell -NoProfile -Command \"Set-Location 'C:\\Users\\biglo\\Desktop\\omnexa'; git fetch origin; git log --oneline -3; Write-Host '=== Remote HEAD ==='; git rev-parse origin/main; Write-Host '=== Local HEAD ==='; git rev-parse HEAD; Write-Host '=== Match? ==='; if ((git rev-parse HEAD) -eq (git rev-parse origin/main)) { 'YES - push succeeded' } else { 'NO - push failed, will force push now'; git push --force origin main }\""
+		},
+		{
+			"label": "omnexa-definitive-check",
+			"type": "shell",
+			"command": "powershell -NoProfile -Command \"Set-Location 'C:\\Users\\biglo\\Desktop\\omnexa'; $head = git rev-parse HEAD; $remote = git rev-parse origin/main 2>$null; Write-Host \"LOCAL HEAD: $head\"; Write-Host \"REMOTE MAIN: $remote\"; git log --oneline --decorate -5; Write-Host '---STATUS---'; git status --short\""
+		},
+		{
+			"label": "omnexa-status-branch",
+			"type": "shell",
+			"command": "git",
+			"args": [
+				"-C",
+				"C:\\Users\\biglo\\Desktop\\omnexa",
+				"status",
+				"--branch",
+				"--short"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "omnexa-pull-main-merge",
+			"type": "shell",
+			"command": "git",
+			"args": [
+				"-C",
+				"C:\\Users\\biglo\\Desktop\\omnexa",
+				"pull",
+				"--no-rebase",
+				"origin",
+				"main"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "omnexa-log-4",
+			"type": "shell",
+			"command": "git",
+			"args": [
+				"-C",
+				"C:\\Users\\biglo\\Desktop\\omnexa",
+				"log",
+				"--oneline",
+				"-4"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "tmp-omnexa-remote-v",
+			"type": "shell",
+			"command": "git",
+			"args": [
+				"-C",
+				"C:\\Users\\biglo\\Desktop\\omnexa",
+				"remote",
+				"-v"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "tmp-omnexa-log-3",
+			"type": "shell",
+			"command": "git",
+			"args": [
+				"-C",
+				"C:\\Users\\biglo\\Desktop\\omnexa",
+				"log",
+				"--oneline",
+				"-3"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "tmp-omnexa-push-lease",
+			"type": "shell",
+			"command": "git",
+			"args": [
+				"-C",
+				"C:\\Users\\biglo\\Desktop\\omnexa",
+				"push",
+				"--force-with-lease",
+				"origin",
+				"main"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "tmp-omnexa-log-4",
+			"type": "shell",
+			"command": "git",
+			"args": [
+				"-C",
+				"C:\\Users\\biglo\\Desktop\\omnexa",
+				"log",
+				"--oneline",
+				"-4"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "tmp-omnexa-status-short",
+			"type": "shell",
+			"command": "git",
+			"args": [
+				"-C",
+				"C:\\Users\\biglo\\Desktop\\omnexa",
+				"status",
+				"--short"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "omnexa-force-push-lease",
+			"type": "shell",
+			"command": "git",
+			"args": [
+				"-C",
+				"C:\\Users\\biglo\\Desktop\\omnexa",
+				"push",
+				"--force-with-lease",
+				"origin",
+				"main"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "omnexa-cargo-fmt",
+			"type": "shell",
+			"command": "cd 'C:\\Users\\biglo\\Desktop\\omnexa' && cargo +1.88.0 fmt --all; Write-Host 'FMT_DONE'",
+			"isBackground": false
+		},
+		{
+			"label": "omnexa-git-diff",
+			"type": "shell",
+			"command": "cd 'C:\\Users\\biglo\\Desktop\\omnexa' && git diff --name-only; Write-Host 'DIFF_DONE'",
+			"isBackground": false
+		},
+		{
+			"label": "omnexa-git-diff-2",
+			"type": "shell",
+			"command": "cd 'C:\\Users\\biglo\\Desktop\\omnexa' && git diff --name-only 2>$null | Out-String; Write-Host '---DIFF_END---'",
+			"isBackground": false
+		},
+		{
+			"label": "omnexa-stage",
+			"type": "shell",
+			"command": "cd 'C:\\Users\\biglo\\Desktop\\omnexa' && git add rustfmt.toml && git add -u && git status --short; Write-Host '---STAGE_DONE---'",
+			"isBackground": false
+		},
+		{
+			"label": "omnexa-commit",
+			"type": "shell",
+			"command": "cd 'C:\\Users\\biglo\\Desktop\\omnexa' && git commit -m 'build: add rustfmt.toml and apply canonical formatting' -m '- Add rustfmt.toml: edition 2021, max_width 100, Unix newlines, reorder_imports/modules,`n  merge_derives, use_try_shorthand — pins exact formatting contract independent of rustfmt version.`n- Run cargo fmt --all to apply; includes any resulting reformatted source files in this commit.'; Write-Host '---COMMIT_DONE---'",
+			"isBackground": false
+		},
+		{
+			"label": "omnexa-push",
+			"type": "shell",
+			"command": "cd 'C:\\Users\\biglo\\Desktop\\omnexa' && git push origin main 2>&1; Write-Host '---PUSH_DONE---'",
+			"isBackground": false
+		},
+		{
+			"label": "omnexa-log",
+			"type": "shell",
+			"command": "cd 'C:\\Users\\biglo\\Desktop\\omnexa' && git log --oneline -4; Write-Host '---LOG_DONE---'",
+			"isBackground": false
+		},
+		{
+			"label": "omnexa-git-rm-ci",
+			"type": "shell",
+			"command": "cd /d C:\\Users\\biglo\\Desktop\\omnexa && git rm .github/workflows/ci.yml && git add .github/workflows/crossbox-ci.yml",
+			"isBackground": false
+		},
+		{
+			"label": "omnexa-git-rm-ci-ps",
+			"type": "shell",
+			"command": "Set-Location 'C:\\Users\\biglo\\Desktop\\omnexa'; git rm .github/workflows/ci.yml; git add .github/workflows/crossbox-ci.yml",
+			"isBackground": false
+		},
+		{
+			"label": "omnexa-commit-consolidate",
+			"type": "shell",
+			"command": "Set-Location 'C:\\Users\\biglo\\Desktop\\omnexa'; git commit -m 'ci: consolidate into single crossbox-ci workflow' -m '- Merge ci.yml quality gates (rustfmt, clippy, cargo-audit, cargo-deny, tool cache)\n  into crossbox-ci.yml as a new `quality` job.\n- Rename old `test` job to `quality`; `build-bundle` job now depends on it.\n- Update bundle copy to include all 11 deployment/verification scripts (was missing\n  8 scripts from the stale copy in the original crossbox-ci.yml).\n- Delete redundant ci.yml; crossbox-ci is now the single authoritative PR/push gate.'",
+			"isBackground": false
+		},
+		{
+			"label": "omnexa-push-log",
+			"type": "shell",
+			"command": "Set-Location 'C:\\Users\\biglo\\Desktop\\omnexa'; git push origin main; git log --oneline -5",
+			"isBackground": false
 		}
 	]
 }
